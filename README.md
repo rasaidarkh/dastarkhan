@@ -25,6 +25,7 @@ python -m venv .venv
 | `make full` | all experiments, tables and figures, about 1.5 hours; finished runs in `results/final` are kept, so delete the CSV files to start again |
 | `python -m experiments.tuning` | repeats the choice of the solver parameters |
 | `make report`, `make slides` | rebuilds the report and the deck from the CSV files (the PDF of the deck needs PowerPoint on Windows) |
+| `make endterm` | builds the shorter deck for the Endterm, `slides/dastarkhan_endterm.pptx`, with its notes |
 
 Your own files:
 

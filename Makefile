@@ -1,6 +1,6 @@
 PY := $(if $(wildcard .venv/Scripts/python.exe),.venv/Scripts/python.exe,.venv/bin/python)
 
-.PHONY: test lint demo app api data quick repro full tables report slides
+.PHONY: test lint demo app api data quick repro full tables report slides endterm
 
 test:
 	$(PY) -m pytest --cov
@@ -45,3 +45,7 @@ report:
 
 slides:
 	$(PY) -m slides.build
+
+# The shorter deck for the Endterm; the deck for the Final is not touched.
+endterm:
+	$(PY) -m slides.endterm

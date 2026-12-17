@@ -1,28 +1,34 @@
 # Names for the report and the slides, contributions for the table in the report.
 # speaker is the part of the talk (A, B, C, D); swap the letters to swap the parts.
-# After a change: make report, make slides.
+# area is the part this person is responsible for and explains (slide in the Endterm deck).
+# The areas were proposed, not agreed: change them if the team decides otherwise.
+# After a change: make report, make slides, make endterm.
 members:
   - name: Rassul Aidarkhanov
     id: 26MD0216
     speaker: D
+    area: "Prototype, tests and live demo"
     report: ""           # what this person really did, in the own words
     modules: ""
     slides: ""
   - name: Anuza Akturina
     id: 26MD0217
     speaker: C
+    area: "Fast methods and experiments"
     report: ""
     modules: ""
     slides: ""
   - name: Alisher Dautov
     id: 26MD0233
     speaker: A
+    area: "Problem, data and weights"
     report: ""
     modules: ""
     slides: ""
   - name: Dias Yerlan
     id: 26MD0236
     speaker: B
+    area: "Model and exact solver (CP-SAT)"
     report: ""
     modules: ""
     slides: ""

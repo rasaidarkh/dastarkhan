@@ -2,7 +2,7 @@
 
 The Endterm asks for the problem, generated test cases, the model, a prototype and the
 responsibilities. This demo shows the prototype on one small generated toi. The demo for the Final
-is in `docs/DEMO.md`.
+is in `docs/DEMO.md`. The talk before this demo is in `slides/endterm_notes.md`.
 
 Before the talk: start the page in PowerShell, open http://localhost:8501, press Solve once.
 
@@ -27,8 +27,8 @@ Leave the seed at 1 and the time limit at 10 seconds.
 | Step | On the screen |
 |---|---|
 | Annealing | Objective 1093.3, Violations 0, Runtime about 0.5 s, Optimality gap "unknown" |
-| Exact | Objective between 1090 and 1097, Violations 0, Runtime 10 s, Optimality gap 7% to 8% |
-| Compare | Random 467.0, Manual rule 799.7, Greedy 600.7, Annealing 1093.3, Tabu 1096.7, Exact between 1090 and 1097 |
+| Exact | Objective between 1085 and 1100, Violations 0, Runtime 10 s, Optimality gap about 8% |
+| Compare | Random 467.0, Manual rule 799.7, Greedy 600.7, Annealing 1093.3, Tabu 1096.7, Exact between 1085 and 1100 |
 
 The exact solver uses several threads, so its numbers change a little from run to run. All other
 numbers are always the same.
@@ -43,6 +43,8 @@ numbers are always the same.
 - **Why is tabu better than annealing here?** This is one event. Over 15 events of this size both
   are within 1% of the best plan.
 - **Is the data real?** No. A generator creates the event from a size and a seed.
+- **Why is table T003 empty?** There are 70 seats for 60 guests, and the score does not reward
+  equal tables. Balancing the tables is an open point.
 
 ## Not shown at the Endterm
 

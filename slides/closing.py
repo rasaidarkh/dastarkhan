@@ -15,6 +15,34 @@ from slides.deck import GREY, Deck, best_cells, ornament, picture, place, table,
 METHODS = {"cpsat": "Exact", "sa": "Annealing", "tabu": "Tabu", "manual_rule": "Manual rule",
            "greedy": "Greedy"}  # fmt: skip
 
+MODEL_ROWS = [
+    ("Part", "Formula", "Meaning"),
+    ("Objective", "max  Σ w(u,v) z(u,v,t) + Σ b(u,t) x(u,t)", "pair values and seat bonuses"),
+    ("One table", "Σₜ x(u,t) = 1", "every household sits exactly once"),
+    ("Capacity", "Σᵤ s(u) x(u,t) ≤ c(t)", "s = people in the household"),
+    ("Conflict", "x(u,t) + x(v,t) ≤ 1", "for every table t"),
+    ("Link, w > 0", "z(u,v,t) ≤ x(u,t),  z(u,v,t) ≤ x(v,t)", "no value without sharing"),
+    ("Link, w < 0", "z(u,v,t) ≥ x(u,t) + x(v,t) − 1", "a penalty cannot be avoided"),
+    ("Added cut", "Σᵥ s(v) z(u,v,t) ≤ (c(t) − s(u)) x(u,t)", "neighbours fit into free seats"),
+]
+GENERATOR_ROWS = [
+    ("", "Toi", "Conference"),
+    ("Seats per table", "10", "8"),
+    ("Spare seats", "10%", "10%"),
+    ("Groups", "households of 1 to 5 people", "one organization per 6 people"),
+    (
+        "What connects people",
+        "7 family sides, the largest 28%",
+        "1 to 5 of 20 topics per person",
+    ),
+    (
+        "Extra",
+        "35% of guests name 1 to 3 wishes",
+        "20% of tables have a fixed speaker or moderator",
+    ),
+    ("Conflicts per 100 people", "3", "1"),
+]
+
 
 def demo(deck: Deck, _: Summary) -> None:
     s = deck.slide(
@@ -42,17 +70,7 @@ def _appendix(deck: Deck, title: str, notes: str) -> object:
 
 def formulation(deck: Deck, _: Summary) -> None:
     s = _appendix(deck, "A1. The full model", "Files: docs/problem.md, solvers/cpsat.py.")
-    rows = [
-        ("Part", "Formula", "Meaning"),
-        ("Objective", "max  Σ w(u,v) z(u,v,t) + Σ b(u,t) x(u,t)", "pair values and seat bonuses"),
-        ("One table", "Σₜ x(u,t) = 1", "every household sits exactly once"),
-        ("Capacity", "Σᵤ s(u) x(u,t) ≤ c(t)", "s = people in the household"),
-        ("Conflict", "x(u,t) + x(v,t) ≤ 1", "for every table t"),
-        ("Link, w > 0", "z(u,v,t) ≤ x(u,t),  z(u,v,t) ≤ x(v,t)", "no value without sharing"),
-        ("Link, w < 0", "z(u,v,t) ≥ x(u,t) + x(v,t) − 1", "a penalty cannot be avoided"),
-        ("Added cut", "Σᵥ s(v) z(u,v,t) ≤ (c(t) − s(u)) x(u,t)", "neighbours fit into free seats"),
-    ]
-    table(s, 0.7, 1.5, (1.9, 5.8, 4.2), rows, size=16, height=0.58)
+    table(s, 0.7, 1.5, (1.9, 5.8, 4.2), MODEL_ROWS, size=16, height=0.58)
     text(s, 0.7, 6.35, 10.2, 0.4, "Households are merged into one unit u. All variables are 0 or 1.",
          14, color=GREY)  # fmt: skip
 
@@ -161,24 +179,7 @@ def generator(deck: Deck, _: Summary) -> None:
         "A6. How we generated the data",
         "File: docs/DATA.md. None of the shares was measured at a real event.",
     )
-    rows = [
-        ("", "Toi", "Conference"),
-        ("Seats per table", "10", "8"),
-        ("Spare seats", "10%", "10%"),
-        ("Groups", "households of 1 to 5 people", "one organization per 6 people"),
-        (
-            "What connects people",
-            "7 family sides, the largest 28%",
-            "1 to 5 of 20 topics per person",
-        ),
-        (
-            "Extra",
-            "35% of guests name 1 to 3 wishes",
-            "20% of tables have a fixed speaker or moderator",
-        ),
-        ("Conflicts per 100 people", "3", "1"),
-    ]
-    table(s, 0.7, 1.6, (3.0, 4.3, 4.6), rows, size=17, height=0.66)
+    table(s, 0.7, 1.6, (3.0, 4.3, 4.6), GENERATOR_ROWS, size=17, height=0.66)
 
 
 APPENDIX = (formulation, all_results, sparsification, options, privacy, generator)

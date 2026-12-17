@@ -14,6 +14,13 @@ from slides.deck import GREEN, GREY, Deck, table, text
 
 SIZE = 200  # the size used in the examples
 
+HEURISTIC_ROWS = [
+    ("Method", "What it does", "Cost of one step"),
+    ("Greedy", "Best free table for each household", "O(U + T)"),
+    ("Simulated annealing", "Random swap, sometimes accepts a worse plan", "O(1) to score"),
+    ("Tabu search", "Best of all swaps, no way back for a while", "O(U² + UT)"),
+]
+
 
 def exact(deck: Deck, _: Summary) -> None:
     gap = option_gap("event", 100)
@@ -49,13 +56,7 @@ broken rule. On small events the exact solver agrees with trying every plan.
 Files: dastarkhan/solvers/sa.py, tabu.py, dastarkhan/model/constraints.py, tests/.""",
         technical=True,
     )
-    rows = [
-        ("Method", "What it does", "Cost of one step"),
-        ("Greedy", "Best free table for each household", "O(U + T)"),
-        ("Simulated annealing", "Random swap, sometimes accepts a worse plan", "O(1) to score"),
-        ("Tabu search", "Best of all swaps, no way back for a while", "O(U² + UT)"),
-    ]
-    table(s, 0.7, 1.6, (3.2, 6.1, 2.6), rows, size=18, height=0.6)
+    table(s, 0.7, 1.6, (3.2, 6.1, 2.6), HEURISTIC_ROWS, size=18, height=0.6)
     text(s, 0.7, 4.1, 8.0, 0.3, "U = households, T = tables", 14, color=GREY)
     checks = [
         ("How we checked the program", {"bold": True, "bullets": False}),

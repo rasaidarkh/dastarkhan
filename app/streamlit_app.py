@@ -147,9 +147,12 @@ def show_comparison(ins: Instance, limit: int, seed: int) -> None:
     table = pd.DataFrame(rows, columns=["Method", "Objective", "Runtime, s", "Violations"])
     bars = alt.Chart(table).mark_bar(color="#008A7A", height=18)
     st.altair_chart(
-        bars.encode(x="Objective:Q", y=alt.Y("Method:N", sort=None, title=None)).properties(
-            width=520, height=190
-        ),
+        bars.encode(
+            x="Objective:Q",
+            y=alt.Y(
+                "Method:N", sort=None, title=None, axis=alt.Axis(labelOverlap=False, labelLimit=200)
+            ),
+        ).properties(width=520, height=190),
         width="content",
     )
     st.dataframe(table, hide_index=True, width="content")

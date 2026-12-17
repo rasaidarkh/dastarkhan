@@ -14,6 +14,7 @@ class Member(BaseModel):
     name: str
     id: str
     speaker: Literal["A", "B", "C", "D"]
+    area: str = ""
     report: str = ""
     modules: str = ""
     slides: str = ""
