@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% macro error(name) %}{% if errors[name] %}<small class="error">{{ errors[name] }}</small>{% endif %}{% endmacro %}
+{% macro choice(name, title, options, required=true) %}
+<label for="{{ name }}">{{ title }}</label>
+<select id="{{ name }}" name="{{ name }}" {{ "required" if required }}>
+<option value="">{{ "Choose" if required else "Prefer not to say" }}</option>
+{% for value, text in options %}<option value="{{ value }}" {{ "selected" if old[name] == value }}>{{ text }}</option>
+{% endfor %}</select>{{ error(name) }}
+{% endmacro %}
+{% macro codes(name, title, hint) %}
+<label for="{{ name }}">{{ title }}</label>
+<input id="{{ name }}" name="{{ name }}" value="{{ old[name] }}"><small>{{ hint }}</small>{{ error(name) }}
+{% endmacro %}
+{% block body %}
+<h1>Will you join us?</h1>
+<p>Your guest code is <strong>{{ guest }}</strong>.</p>
+{% if errors %}<p class="error">Some answers need a correction.</p>{% endif %}
+<form method="post">
+{{ choice("attending", "Are you coming?", [("yes", "Yes"), ("maybe", "Maybe"), ("no", "No")]) }}
+<label for="companions">How many people come with you?</label>
+<input id="companions" name="companions" type="number" min="0" max="4" value="{{ old.companions or 0 }}">{{ error("companions") }}
+{{ choice("language", "Language for conversation", [("kk", "Kazakh"), ("ru", "Russian"), ("kk_ru", "Both")]) }}
+{{ choice("kin_group", "How do you know the couple?", kin) }}
+{{ choice("age_group", "Age group", [("18-35", "18 to 35"), ("36-55", "36 to 55"), ("56+", "56 or older")], false) }}
+{{ codes("household_id", "Household code", "Guests with the same code always share a table.") }}
+{{ codes("sit_with", "I would like to sit with", "Up to 3 guest codes, separated by ;") }}
+{{ codes("avoid", "I would rather not sit with", "Up to 3 guest codes. Only the organizer sees this.") }}
+<label><input type="checkbox" name="consent" value="yes" required> I agree that my answers are used only to plan seating for this event and are deleted after the event.</label>{{ error("consent") }}
+<button>Send</button>
+</form>
+{% endblock %}

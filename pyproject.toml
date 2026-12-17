@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dastarkhan"
+version = "0.1.0"
+description = "Constrained group partitioning for event seating"
+requires-python = ">=3.12"
+
+[tool.setuptools.packages.find]
+include = ["dastarkhan*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RET", "T20"]
+
+[tool.ruff.lint.per-file-ignores]
+"report/*.py" = ["E501"]  # prose
+"slides/*.py" = ["E501"]  # prose
+"dastarkhan/__main__.py" = ["T20"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["dastarkhan.model", "dastarkhan.solvers"]
+
+[[tool.mypy.overrides]]
+module = ["ortools.*", "pandas.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.coverage.run]
+source = ["dastarkhan/model", "dastarkhan/solvers"]

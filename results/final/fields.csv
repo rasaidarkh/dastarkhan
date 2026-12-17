@@ -1,0 +1,26 @@
+fields,seed,objective,conflicts_at_one_table,conflicts_total
+household,2,1942.337,0,5
+household,3,1675.334,1,6
+household,1,1870.002,0,4
++ kin group,1,3601.339,0,4
+household,5,1637.335,0,5
+household,4,1860.334,0,3
++ kin group,2,3644.669,0,5
++ kin group,3,3534.004,0,6
++ kin group,4,3533.67,0,3
++ kin group,5,3523.673,0,5
++ age,1,3826.663,0,4
++ age,2,3882.331,0,5
++ age,3,3735.998,0,6
++ age,4,3820.665,0,3
++ age,5,3805.999,0,5
++ language,1,3865.007,0,4
++ language,2,3933.669,0,5
++ language,3,3833.0,0,6
++ language,4,3867.665,0,3
++ language,5,3857.675,0,5
++ wishes and conflicts,1,3884.337,0,4
++ wishes and conflicts,2,3991.003,0,5
++ wishes and conflicts,3,3857.667,0,6
++ wishes and conflicts,4,3913.665,0,3
++ wishes and conflicts,5,3913.995,0,5

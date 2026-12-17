@@ -1,0 +1,13 @@
+attendee_id,organization,role,topics,session_track,goal,language
+A01,Univ1,speaker,optimization;logistics,ops,partner,en
+A02,Univ1,attendee,optimization;statistics,ops,learn,en
+A03,Univ1,attendee,machine learning,ai,learn,kk
+A04,Bank1,sponsor,fintech;machine learning,ai,hire,ru
+A05,Bank1,attendee,fintech;cybersecurity,sec,partner,ru
+A06,Lab1,moderator,energy;climate,green,mentor,en
+A07,Lab1,attendee,energy;optimization,green,learn,ru
+A08,Lab1,attendee,climate;statistics,green,partner,kk
+A09,Startup1,attendee,logistics;optimization,ops,hire,ru
+A10,Startup1,attendee,computer vision;machine learning,ai,partner,en
+A11,Univ2,speaker,machine learning;computer vision,ai,mentor,en
+A12,Univ2,attendee,cybersecurity;blockchain,sec,learn,kk

@@ -1,0 +1,28 @@
+# Names for the report and the slides, contributions for the table in the report.
+# speaker is the part of the talk (A, B, C, D); swap the letters to swap the parts.
+# After a change: make report, make slides.
+members:
+  - name: Rassul Aidarkhanov
+    id: 26MD0216
+    speaker: D
+    report: ""           # what this person really did, in the own words
+    modules: ""
+    slides: ""
+  - name: Anuza Akturina
+    id: 26MD0217
+    speaker: C
+    report: ""
+    modules: ""
+    slides: ""
+  - name: Alisher Dautov
+    id: 26MD0233
+    speaker: A
+    report: ""
+    modules: ""
+    slides: ""
+  - name: Dias Yerlan
+    id: 26MD0236
+    speaker: B
+    report: ""
+    modules: ""
+    slides: ""

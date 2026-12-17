@@ -1,0 +1,4 @@
+rule,a,b
+host_table,A01,T1
+host_table,A11,T2
+host_table,A06,T3

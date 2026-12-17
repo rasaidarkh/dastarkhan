@@ -1,0 +1,5 @@
+rule,a,b
+host_table,A0003,T001
+host_table,A0004,T002
+host_table,A0012,T003
+conflict,A0072,A0001

@@ -1,0 +1,32 @@
+# Every tunable parameter lives here. Weights are in points; see docs/DECISIONS.md.
+event:
+  same_kin: 3.0          # same kin_group ("other" never counts)
+  same_age: 1.0          # same known age_group
+  shared_language: 1.0   # kk_ru is compatible with both kk and ru
+  sit_with: 4.0          # per direction, so a mutual wish is worth 8
+  elder_prestige: 2.0    # 56+ guest at the head table; falls linearly to 0 at the last table
+  include_maybe: true    # reserve seats for guests who answered "maybe"
+conference:
+  topic_overlap: 4.0     # multiplied by the Jaccard similarity of the topic sets
+  hire_match: 1.0        # one person hires, the other is an attendee who wants to learn
+  partner_match: 1.0     # both want a partner
+  same_track: 1.0
+  same_org_penalty: 3.0  # subtracted for every same-organization pair at one table
+solver:
+  construction_attempts: 200
+  sa:
+    iterations_per_unit: 20000
+    start_acceptance: 0.8    # share of worsening moves accepted at the start
+    calibration_samples: 2000
+    final_temperature_ratio: 0.01
+  tabu:
+    tenure: 25
+    max_iterations: 3000
+    max_stagnation: 1500
+  cpsat:
+    workers: 8
+    all_pairs_up_to: 200     # people; a larger complete model does not fit into memory
+    sparsify_k: 20           # strongest pairs per person above that size; null keeps every pair
+    use_hint: true
+    break_symmetry: false    # correct, but slower with the cuts; see results/final/tuning_exact.csv
+    capacity_cuts: true      # tightens the upper bound

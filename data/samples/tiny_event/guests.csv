@@ -1,0 +1,17 @@
+guest_id,attending,companions,language,kin_group,age_group,household_id,sit_with,avoid
+G01,yes,0,kk_ru,couple,18-35,H1,,
+G02,yes,0,kk_ru,couple,18-35,H1,,
+G03,yes,0,kk,ozhurty,56+,H2,,
+G04,yes,0,kk,ozhurty,56+,H2,,
+G05,yes,1,kk,ozhurty,36-55,,G03,
+G06,yes,0,kk,nagashy,56+,,,
+G07,yes,0,kk_ru,nagashy,36-55,H3,G06,
+G08,yes,0,kk_ru,nagashy,36-55,H3,,
+G09,yes,0,kk,kudalar,56+,H4,,G03
+G10,yes,0,kk,kudalar,,H4,,
+G11,yes,0,ru,friends,18-35,,G12,
+G12,yes,0,ru,friends,18-35,,G11;G13,
+G13,maybe,,kk_ru,friends,18-35,,,
+G14,yes,1,ru,colleagues,36-55,,,
+G15,yes,0,ru,colleagues,18-35,,G11,
+G16,no,0,kk,other,,,,

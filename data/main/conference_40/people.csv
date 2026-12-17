@@ -1,0 +1,41 @@
+attendee_id,organization,role,topics,session_track,goal,language
+A0001,Org003,moderator,cybersecurity;machine learning,business,none,en
+A0002,Org003,attendee,agritech;robotics;urban planning;public health,,none,ru
+A0003,Org004,speaker,optimization;energy;public health,industry,learn,ru
+A0004,Org006,attendee,agritech;cloud infrastructure;cybersecurity;data engineering,systems,learn,en
+A0005,Org001,organizer,cybersecurity;agritech,industry,partner,ru
+A0006,Org003,organizer,urban planning,society,hire,en
+A0007,Org001,attendee,data engineering;marketing analytics,systems,mentor,kk
+A0008,Org004,organizer,statistics;marketing analytics;blockchain,business,partner,kk
+A0009,Org002,speaker,blockchain,industry,mentor,ru
+A0010,Org004,sponsor,education;climate;public health,society,hire,ru
+A0011,Org006,attendee,marketing analytics;statistics;education;blockchain,business,none,en
+A0012,Org005,attendee,cybersecurity;cloud infrastructure;public health;urban planning;marketing analytics,society,learn,ru
+A0013,Org005,speaker,climate;urban planning;public health,society,none,en
+A0014,Org002,attendee,urban planning;machine learning,society,partner,kk
+A0015,Org003,attendee,computer vision;agritech;education,ai,none,kk
+A0016,Org002,attendee,fintech;statistics;marketing analytics;blockchain,business,partner,en
+A0017,Org005,speaker,machine learning;robotics;natural language,ai,learn,en
+A0018,Org003,attendee,cloud infrastructure;cybersecurity;data engineering;education;urban planning,systems,learn,en
+A0019,Org005,attendee,fintech;cloud infrastructure,systems,learn,en
+A0020,Org004,speaker,computer vision;urban planning;healthcare analytics;public health;education,society,none,en
+A0021,Org006,attendee,blockchain;robotics;statistics;fintech,business,learn,ru
+A0022,Org007,attendee,robotics,ai,learn,ru
+A0023,Org003,attendee,urban planning;logistics;energy;climate,society,learn,kk
+A0024,Org001,attendee,marketing analytics;natural language;data engineering,business,partner,ru
+A0025,Org007,attendee,logistics;optimization;natural language,industry,learn,kk
+A0026,Org004,sponsor,logistics;machine learning,ai,mentor,en
+A0027,Org004,moderator,urban planning;agritech,society,mentor,kk
+A0028,Org004,attendee,robotics;public health;computer vision,ai,learn,ru
+A0029,Org002,attendee,cybersecurity;data engineering;fintech;cloud infrastructure,systems,learn,en
+A0030,Org006,attendee,data engineering,systems,partner,kk
+A0031,Org003,speaker,logistics;energy;statistics,industry,partner,ru
+A0032,Org001,attendee,cloud infrastructure;data engineering;cybersecurity,systems,learn,en
+A0033,Org007,speaker,cybersecurity;data engineering;cloud infrastructure;robotics,systems,partner,ru
+A0034,Org004,attendee,cybersecurity;energy;climate;public health;urban planning,society,learn,kk
+A0035,Org002,attendee,natural language;urban planning;machine learning,ai,hire,kk
+A0036,Org006,speaker,healthcare analytics;climate;marketing analytics;urban planning,,hire,en
+A0037,Org001,attendee,marketing analytics;statistics;robotics;blockchain,business,partner,kk
+A0038,Org002,attendee,robotics;computer vision;natural language,ai,learn,kk
+A0039,Org004,speaker,marketing analytics;blockchain,,mentor,ru
+A0040,Org005,moderator,climate;urban planning;optimization;public health,society,partner,kk

@@ -1,0 +1,39 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontSize 17
+rectangle "Table 1" {
+  card "G01\ncouple" as G01
+  card "G02\ncouple" as G02
+  card "G03\nozhurty" as G03
+  card "G04\nozhurty" as G04
+  card "G05\nozhurty" as G05
+}
+G01 =[thickness=3]= G02 : 5
+G03 =[thickness=3]= G04 : 5
+G03 -- G05 : 8
+G04 -- G05 : 4
+rectangle "Table 2" {
+  card "G06\nnagashy" as G06
+  card "G07\nnagashy" as G07
+  card "G08\nnagashy" as G08
+  card "G09\nkudalar" as G09
+  card "G10\nkudalar" as G10
+}
+G06 -- G07 : 8
+G06 -- G08 : 4
+G07 =[thickness=3]= G08 : 5
+G09 =[thickness=3]= G10 : 4
+rectangle "Table 3" {
+  card "G11\nfriends" as G11
+  card "G12\nfriends" as G12
+  card "G13\nfriends" as G13
+  card "G14\ncolleagues" as G14
+  card "G15\ncolleagues" as G15
+}
+G11 -- G12 : 13
+G11 -- G13 : 5
+G11 -- G15 : 6
+G12 -- G13 : 9
+G14 -- G15 : 4
+G03 .[#red,thickness=2]. G09 : <color:red>conflict
+@enduml

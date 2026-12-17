@@ -1,0 +1,14 @@
+# headless: no question about an email on the first start and no advertisement on the page.
+[server]
+address = "localhost"
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"
+
+# The seating chart draws dark labels and dark rings, so the page stays light on every computer.
+[theme]
+base = "light"
