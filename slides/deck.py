@@ -151,6 +151,21 @@ def picture(
     return float(shape.height / Inches(1))
 
 
+def part_of(path: Path, box: tuple[int, int, int, int]) -> Path:
+    """A part of a screenshot (left, top, right, bottom in pixels), saved with the images."""
+    target = IMAGES / f"{path.stem}_part.png"
+    with Image.open(path) as image:
+        image.crop(box).save(target)
+    return target
+
+
+def speaker(slide: Any, name: str) -> None:
+    """Who presents the slide, top right; left of the Technical label if the slide has one."""
+    labels = (s.text_frame.text for s in slide.shapes if s.has_text_frame)
+    right = 11.15 if "Technical" in labels else 12.6
+    text(slide, right - 4.0, 0.2, 4.0, 0.3, name, 16, color=GREY, bold=True, align=PP_ALIGN.RIGHT)
+
+
 def _flat(shape: Any, fill: str) -> Any:
     shape.shadow.inherit = False
     shape.line.fill.background()

@@ -10,7 +10,7 @@ from experiments.facts import (
     sparsification_table,
 )
 from experiments.team import TEAM
-from slides.deck import GREY, Deck, best_cells, ornament, picture, place, table, text
+from slides.deck import GREY, Deck, best_cells, ornament, part_of, picture, place, table, text
 
 METHODS = {"cpsat": "Exact", "sa": "Annealing", "tabu": "Tabu", "manual_rule": "Manual rule",
            "greedy": "Greedy"}  # fmt: skip
@@ -46,21 +46,32 @@ GENERATOR_ROWS = [
 
 def demo(deck: Deck, _: Summary) -> None:
     s = deck.slide(
-        "Now we show it live with 200 guests",
-        """Now live. One guest fills in the form. We seat two hundred guests. Then four people cancel, and
-we repair the plan without moving everybody.""",
+        "Now live: one guest list, three sets of rules",
+        "Now live: one guest list with sixty guests, and three sets of rules.",
     )
-    alt = "Form that a guest fills in"
-    picture(s, ROOT / "figures" / "demo_form.png", alt, 0.7, 1.5, 2.95, frame=True)
-    alt = "Organizer page: 200 guests at 22 tables, coloured by kin group, no rule violations"
-    picture(s, ROOT / "figures" / "demo_app.png", alt, 4.1, 1.5, 7.3, frame=True)
+    figures = ROOT / "figures"
+    shot = part_of(figures / "guest_list_page.png", (370, 270, 1390, 1010))
+    alt = "Guests tab of the organizer page: the guest list with names, spouses and age groups"
+    picture(s, shot, alt, 0.7, 1.55, 5.9, frame=True)
+    shot = part_of(figures / "seating_names.png", (370, 270, 1390, 1010))
+    alt = "Seating tab: objective, no violations, and the tables coloured by family side"
+    picture(s, shot, alt, 6.75, 1.55, 5.9, frame=True)
+    text(s, 0.7, 6.0, 5.9, 0.3, "1. The organizer keeps the guest list and chooses the rules", 14,
+         color=GREY)  # fmt: skip
+    text(s, 6.75, 6.0, 5.9, 0.3, "2. The plan, how the rules were kept, where the points come from",
+         14, color=GREY)  # fmt: skip
 
 
 def team(deck: Deck, _: Summary) -> None:
-    s = deck.slide("Thank you! Questions?", "Thank you. We are happy to answer.", number=False)
+    s = deck.slide(
+        "Thank you! Questions?",
+        """Each of us is responsible for one part and answers questions about it. The code was written
+with the AI assistant Claude Code under our direction. Thank you. We are happy to answer.""",
+        number=False,
+    )
     place(s.shapes.title, 0.7, 0.9, 11.9, 0.9)
-    rows = [("Name", "ID"), *((m.name, m.id) for m in TEAM)]
-    table(s, 0.7, 2.2, (5.0, 3.0), rows, size=20, height=0.7)
+    rows = [("Name", "ID", "Responsible for"), *((m.name, m.id, m.area) for m in TEAM)]
+    table(s, 0.7, 2.0, (3.6, 2.0, 5.6), rows, size=18, height=0.66)
     ornament(s, 6.66)
 
 

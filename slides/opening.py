@@ -1,9 +1,10 @@
-"""Slides without measured results: title, problem, difficulty, applications, model."""
+"""Slides without measured results: title, problem, rules, difficulty, applications, model."""
 
 from pptx.enum.text import PP_ALIGN
 from pptx.util import Pt
 
 from dastarkhan.config import load_config
+from experiments.common import ROOT
 from experiments.facts import ways_in_full, ways_to_split
 from experiments.team import TEAM
 from slides.deck import (
@@ -13,8 +14,10 @@ from slides.deck import (
     RED,
     Deck,
     ornament,
+    part_of,
     picture,
     place,
+    table,
     text,
 )
 
@@ -41,9 +44,9 @@ def problem(deck: Deck) -> None:
     s = deck.slide(
         "Seating 300 guests by hand leads to mistakes",
         """Imagine a toi with three hundred guests and one spreadsheet. [point at table 7] Two people who
-do not speak to each other got the same table, and nobody noticed. At conferences it is the
-opposite: colleagues who meet every day end up side by side. Even a modest wedding costs four to
-five million tenge, without the menu and the rings. It should not fail because of a seating plan.""",
+do not speak to each other got the same table, and nobody noticed. Even a modest wedding costs four
+to five million tenge, without the menu and the rings. It should not fail because of a seating
+plan.""",
     )
     alt = "Excel guest list: guests 141 and 143 must not sit together, but both have table 7"
     picture(s, IMAGES / "guest_list.png", alt, 0.7, 1.6, 7.0)
@@ -58,6 +61,40 @@ five million tenge, without the menu and the rings. It should not fail because o
         "NUR.KZ, 7 August 2026"
     )
     text(s, 0.7, 6.85, 10.6, 0.3, source, 11, color=GREY)
+
+
+RULE_ROWS = [
+    ("The organizer says", "Choice"),
+    ("Which family sides sit together or apart", "points"),
+    ("Husband and wife, households", "always, preferably or no matter"),
+    ("Children", "with the family or at a kids' table"),
+    ("Elders and honoured guests near the head table", "points"),
+    ("Two named guests together or apart", "points or always"),
+]
+
+
+def rules(deck: Deck) -> None:
+    s = deck.slide(
+        "Now the organizer chooses the rules",
+        """At the Endterm you told us that fixed weights are too simple and that the organizer should
+decide. So we built a rule constructor. [point at the table] The organizer keeps the guest list
+with names and says what matters: which family sides sit together or apart, husband and wife,
+children, elders near the head table. Every rule either gives points or always holds. There are
+three ready sets to start from, for example in-laws mixed with the relatives of the hosts.
+Files: dastarkhan/preferences.py, app/streamlit_app.py, docs/RULES.md.""",
+    )
+    table(s, 0.7, 1.55, (4.6, 2.9), RULE_ROWS, size=16, height=0.62)
+    content = [
+        ("Every rule gives points or always holds", {"bold": True, "color": GREEN, "gap": 8}),
+        ("Three ready sets: classic toi, in-laws mixed with the hosts, everybody meets new people",
+         {"bullets": True}),
+        ("A set of rules is saved as a file and can be loaded again", {"bullets": True}),
+    ]  # fmt: skip
+    text(s, 0.7, 5.5, 7.5, 1.5, content, 18, gap=4)
+    shot = part_of(ROOT / "figures" / "rules_page.png", (370, 385, 1390, 1290))
+    alt = "Rules tab of the organizer page: a table of family sides, sliders and choices"
+    picture(s, shot, alt, 8.55, 1.55, 4.05, frame=True)
+    text(s, 8.55, 5.25, 4.05, 0.3, "The Rules tab of the organizer page", 12, color=GREY)
 
 
 def difficulty(deck: Deck) -> None:
@@ -105,10 +142,11 @@ In a dormitory, they become rooms. We built and tested the first two.""",
 def model(deck: Deck) -> None:
     s = deck.slide(
         "Good neighbours bring points to the plan",
-        """Every pair of people has a value: same family, same language, a personal wish. We maximize the
-total value of people who share a table. [point at the tables] Three rules are never broken: no
-table is overfilled, a household stays together, and people in conflict are apart. This is graph
-partitioning, a problem known to be hard.
+        f"""Every rule becomes a number in one model. A rule with points gives a value to a pair of
+guests, and we maximize the total value of people who share a table. [point at the tables] A rule
+that always holds becomes a constraint: no table is overfilled, a household stays together, and
+people in conflict are apart. We cannot try every plan: for three hundred guests their number is
+a one with {ways_to_split(300, 30).removeprefix("10^")} zeros.
 Files: dastarkhan/model/weights.py, dastarkhan/solvers/cpsat.py, docs/problem.md.""",
         technical=True,
     )
@@ -118,7 +156,7 @@ Files: dastarkhan/model/weights.py, dastarkhan/solvers/cpsat.py, docs/problem.md
     text(s, 0.7, 1.53 + height, 8.0, 0.3, caption, 12, color=GREY)
     w = load_config().event
     content = [
-        ("Points for a pair", {"bold": True, "gap": 6}),
+        ("Points for a pair, classic set", {"bold": True, "gap": 6}),
         (f"same family side: {w.same_kin:.0f}", {"bullets": True}),
         (f"same language: {w.shared_language:.0f}", {"bullets": True}),
         (f"same age group: {w.same_age:.0f}", {"bullets": True}),
@@ -133,4 +171,4 @@ Files: dastarkhan/model/weights.py, dastarkhan/solvers/cpsat.py, docs/problem.md
     text(s, 0.7, 6.4, 11.9, 0.5, [(formula, {"font": "Cambria Math"})], 20, align=PP_ALIGN.CENTER)
 
 
-__all__ = ["applications", "difficulty", "model", "problem", "title"]
+__all__ = ["applications", "difficulty", "model", "problem", "rules", "title"]

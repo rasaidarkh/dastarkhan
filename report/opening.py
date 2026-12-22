@@ -25,15 +25,17 @@ def introduction(r: Report) -> None:
         {ways_to_split(300, 30).removeprefix("10^")} ways. Conferences face the same task with the
         opposite wish: colleagues should not sit together, and strangers with common topics
         should.""")
-    r.text("This project makes four contributions:")
+    r.text("This project makes five contributions:")
     r.bullets([
         "One optimization model with two modes: event (toi) and conference.",
+        """A rule constructor: the organizer states preferences as rules, each worth points or
+        always kept, and the model is built from them.""",
         """A comparison of an exact solver, two metaheuristics and three baselines on synthetic
-        data with 30 to 1,000 people.""",
+        data with 30 to 1,000 people, and under three different sets of rules.""",
         """A study of self-service input: which questions in an invitation form matter, and what
         happens when guests do not answer.""",
-        """A working prototype with an answer form, an organizer page and re-planning after
-        cancellations.""",
+        """A working prototype: an organizer page with guest list, rules and seating, an answer
+        form for guests, and re-planning after cancellations.""",
     ])  # fmt: skip
 
 
@@ -53,6 +55,7 @@ def problem(r: Report) -> None:
             ("Capacity", "Σᵤ s(u)·x(u,t) ≤ c(t)", "no table is overfilled"),
             ("Conflict", "x(u,t) + x(v,t) ≤ 1", "people in conflict are apart"),
             ("Fixed seat", "x(u,t*) = 1", "couple, panel speakers"),
+            ("Banned table", "x(u,t) = 0", "children and kids' tables"),
             ("Link, w > 0", "z(u,v,t) ≤ x(u,t) and z(u,v,t) ≤ x(v,t)", "value only if both are there"),
             ("Link, w < 0", "z(u,v,t) ≥ x(u,t) + x(v,t) − 1", "a penalty cannot be avoided"),
             ("Capacity cut", "Σᵥ s(v)·z(u,v,t) ≤ (c(t) − s(u))·x(u,t)", "redundant, tightens the bound"),
@@ -66,6 +69,35 @@ def problem(r: Report) -> None:
         topics (Jaccard similarity of the topic sets), and 1 point each for the same track, a hiring
         match and a partner match. Two people from one organization lose 3 points. These values are
         our own choice. Section 8 tests how much they matter.""")
+    r.text("""**Rule constructor.** At the Endterm review the fixed weights were found too narrow:
+        every organizer has own wishes. The weights of a toi are therefore data now. The organizer
+        keeps the guest list with names and states preferences as rules (Table 2). A rule is either
+        worth points, which puts it into the objective, or always holds, which makes it a
+        constraint. Every rule becomes a part of the model above, so the solvers and the checker
+        did not change, apart from the banned table. Three ready sets can be loaded, edited and
+        saved as a file. *Classic* keeps every side together and equals the fixed weights.
+        *In-laws mixed* takes 2 points from in-laws who sit among themselves and gives 2 points for
+        an in-law next to a relative of the hosts. *Everybody meets* takes 1 point from every pair
+        of one side, mixes men and women, and sends the children to a kids' table.""")
+    r.table(
+        "Rules of the constructor and what they become in the model.",
+        [
+            ("Rule", "Choices of the organizer", "In the model"),
+            ("Two family sides, or one side with itself", "together or apart, points",
+             "w(u,v) > 0 or w(u,v) < 0"),
+            ("Same age, common language, men and women", "points; mixed or separately", "w(u,v)"),
+            ("A guest's own wish: sit with, rather not", "points", "w(u,v) > 0 or w(u,v) < 0"),
+            ("Household; husband and wife", "always, preferably (points), no matter",
+             "one unit, or w(u,v)"),
+            ("Children under 18", "with the family, kids' table, anywhere",
+             "one unit, or banned tables"),
+            ("Elders; honoured guests", "points near the head table", "b(u,t)"),
+            ("Two named guests; a guest and a table", "together or apart, points or always",
+             "w(u,v), one unit, conflict, fixed seat"),
+        ],
+        (5.6, 5.4, 5),
+        99,
+    )  # fmt: skip
     r.text("""Graph partitioning, splitting a weighted graph into parts of limited size, is a
         special case of this model and is NP-hard [2]. We therefore do not expect an exact method to
         work at every size.""")
@@ -81,8 +113,8 @@ def related_work(r: Report) -> None:
         task [5]. Tabu search goes back to Glover [6]. Forming teams of experts is a related
         problem with a different goal: the team must cover required skills at low communication
         cost [7].""")
-    r.text("""We add three things to this line of work: one model for two opposite social goals, an
-        upper bound at every size, and a study of incomplete answers.""")
+    r.text("""We add four things to this line of work: one model for two opposite social goals, rules
+        that the organizer sets, an upper bound at every size, and a study of incomplete answers.""")
 
 
 def data(r: Report) -> None:
@@ -93,7 +125,9 @@ def data(r: Report) -> None:
         1 to 5 people. Guests belong to seven kin groups, for example the mother's relatives
         (nagashy) and the in-laws (kudalar). About 35% of guests name one to three wishes. There are
         3 conflicts per 100 guests. A conference has 8 seats per table, one organization per 6
-        people, and one to five topics per person out of 20.""")
+        people, and one to five topics per person out of 20. For the rule constructor a second
+        generator writes the list of an organizer: invented names, gender, husband and wife,
+        children under 18, honoured guests and kids' tables.""")
     r.text("""**Self-service input.** Each guest opens a personal signed link and fills in a short
         form: attendance, companions, language, kin group, age group and wishes. The form asks for
         consent and never for the names of companions. Answers are deleted 30 days after the event.
@@ -148,7 +182,9 @@ def setup(r: Report) -> None:
         seconds and 8 threads per run. It uses all pairs up to 200 people and the 20 strongest pairs
         per person above that. The heuristics use one thread and stop after a fixed number of steps,
         so a seed reproduces the plan. Parameters of all methods were tuned on seeds 101 to 103,
-        which no reported result uses.""")
+        which no reported result uses. The rule study seats organizer's lists of 60 and 200 guests
+        under the three sets of rules: five lists per size and all six methods, 180 runs. A second
+        study moves one slider, the points for elders near the head table, in eight steps.""")
     r.text("""Quality is the value of a plan divided by the best value any method found for the same
         input. Satisfaction is the value a person receives divided by the value of the best possible
         neighbours. An independent checker, which shares no code with the solvers, scores every plan

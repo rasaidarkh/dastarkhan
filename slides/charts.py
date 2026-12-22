@@ -17,7 +17,14 @@ from pptx.enum.chart import (
 from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
-from experiments.facts import Summary, field_shares, option_gap, response_shares
+from experiments.facts import (
+    RULE_SETS,
+    Summary,
+    field_shares,
+    option_gap,
+    response_shares,
+    rule_set_table,
+)
 
 TEXT, GRID = "595959", "D9D9D9"  # Excel's own greys
 TEAL, OCHRE, TERRACOTTA = "0B6B60", "C8820F", "A63F2D"
@@ -191,6 +198,21 @@ def silent_guests(slide: Any, place: Place) -> None:
                    [f"{1 - r:.0%}" for r in rates], series, '0"%"', (80, 100),
                    "Guests without an answer")  # fmt: skip
     chart.value_axis.major_unit = 5
+
+
+def rule_sets(slide: Any, place: Place, n: int) -> None:
+    table = rule_set_table(n)
+    methods = (("manual_rule", "Manual rule", "A6A6A6"), ("cpsat", "Exact", TEAL),
+               ("sa", "Annealing", OCHRE))  # fmt: skip
+    series = {
+        label: ([float(table.loc[rules, m]) for rules in RULE_SETS], color, None)
+        for m, label, color in methods
+    }
+    title = f"Quality, % of the best known plan, {n} guests"
+    names = ["Classic", "In-laws mixed", "Everybody meets"]
+    chart = _columns(slide, place, title, names, series, 120, gap=60)
+    chart.value_axis.tick_labels.number_format = '[>100]"";0"%"'  # room for the labels only
+    _font(chart.plots[0].data_labels.font, 14, "404040")
 
 
 def conference(slide: Any, facts: Summary, place: Place) -> None:

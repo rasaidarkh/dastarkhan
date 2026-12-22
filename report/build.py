@@ -13,7 +13,7 @@ from report.doc import Report
 
 TITLE = "Constrained Group Partitioning for Event Seating"
 SUBTITLE = (
-    "Exact and metaheuristic methods with self-service input. "
+    "Exact and metaheuristic methods with a rule constructor for the organizer. "
     "Case studies: Kazakh toi and conference networking"
 )
 AUTHORS = ", ".join(m.name for m in TEAM)

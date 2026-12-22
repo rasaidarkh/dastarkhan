@@ -12,14 +12,16 @@ from random import Random
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 
+from dastarkhan.adapters.event_rsvp import event_problem, kept
 from dastarkhan.model.constraints import objective, violations
 from dastarkhan.model.instance import Instance, sparsify
 from dastarkhan.model.weights import SCALE
+from dastarkhan.preferences import acquaintance, classic, mixed_in_laws
 from dastarkhan.reopt import replan
 from dastarkhan.schemas import GuestRow
 from dastarkhan.solvers import make_solver
 from dastarkhan.solvers.cpsat import CpSatSolver, FairSolver
-from data.generator import Dataset, make_guests
+from data.generator import Dataset, make_guests, make_invited
 from experiments.common import (
     CONFIG,
     FINAL,
@@ -260,6 +262,57 @@ def replanning(task: Task) -> Row:
     }
 
 
+# --- rules of the organizer -----------------------------------------------------------------
+
+RULE_SETS = {"classic": classic, "mixed_in_laws": mixed_in_laws, "acquaintance": acquaintance}
+KEPT = {
+    "spouses": "Husband and wife at one table",
+    "households": "Households at one table",
+    "in_laws_largest": "Largest group of kudalar at one table",
+    "children_kids_table": "Children at a kids' table",
+    "elders_near": "Guests of 56 and older at tables of rank 1 or 2",
+    "honoured_near": "Honoured guests at tables of rank 1 or 2",
+}
+
+
+def rule_sets(task: Task) -> Row:
+    """One guest list with names, three sets of the organizer's rules, every method."""
+    data = make_invited(task["n"], task["seed"])
+    prefs = RULE_SETS[task["rules"]](CONFIG.event)
+    problem = event_problem(data.people, data.tables, data.rules, prefs)
+    ins = problem.instance
+    result = make_solver(task["method"], CONFIG.solver).solve(ins, 60, task["seed"])
+    row = result_row(ins, result)
+    row["penalty_pairs"] = len(ins.penalties)
+    row["banned"] = len(ins.banned)
+    found = {} if result.assignment is None else kept(problem, result.assignment, ["kudalar"])
+    for column, label in KEPT.items():
+        row[column], row[f"{column}_of"] = found.get(label, (None, None))
+    return row
+
+
+def rule_strength(task: Task) -> Row:
+    """The organizer's slider: more points for elders near the head table, everything else classic.
+
+    classic_value scores the new plan with the classic rules; classic_best is the plan made for
+    the classic rules.
+    """
+    data = make_invited(N, task["seed"])
+    base = classic(CONFIG.event)
+    prefs = base.model_copy(update={"elders_near_head": task["strength"]})
+    reference = event_problem(data.people, data.tables, data.rules, base).instance
+    problem = event_problem(data.people, data.tables, data.rules, prefs)
+    seat = anneal(problem.instance, task["seed"])
+    near, elders = kept(problem, seat)[KEPT["elders_near"]]
+    return {
+        "elders": elders,
+        "elders_near": near,
+        "violations": len(violations(problem.instance, seat)),
+        "classic_value": points(reference, seat),
+        "classic_best": points(reference, anneal(reference, task["seed"])),
+    }
+
+
 # --- task lists -----------------------------------------------------------------------------
 
 EVENT_WEIGHTS = ("same_kin", "same_age", "shared_language", "sit_with", "elder_prestige")
@@ -343,6 +396,20 @@ STUDIES: dict[str, tuple[Callable[[Task], Row], list[Task]]] = {
             for t in (15, 60, 240)
             for s in (1, 2)
         ],
+    ),
+    "rule_sets": (
+        rule_sets,
+        [
+            {"n": n, "rules": r, "method": m, "seed": s}
+            for n in (60, 200)
+            for r in RULE_SETS
+            for m in ("random", "manual_rule", "greedy", "sa", "tabu", "cpsat")
+            for s in SEEDS
+        ],
+    ),
+    "rule_strength": (
+        rule_strength,
+        [{"strength": p, "seed": s} for p in (0, 1, 2, 3, 4, 6, 8, 10) for s in SEEDS],
     ),
     "fairness": (
         fairness,

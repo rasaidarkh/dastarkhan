@@ -22,7 +22,7 @@ python -m venv .venv
 | `make app` | starts the organizer page at http://localhost:8501; without make: `.venv/Scripts/python -m streamlit run app/streamlit_app.py`. For a toi the organizer edits the guest list and builds the rules there |
 | `make test`, `make lint` | tests with coverage; ruff and mypy --strict |
 | `make repro` | repeats part of the benchmark and compares it with the stored numbers (under a minute) |
-| `make full` | all experiments, tables and figures, about 1.5 hours; finished runs in `results/final` are kept, so delete the CSV files to start again |
+| `make full` | all experiments, tables and figures, about 2 hours; finished runs in `results/final` are kept, so delete the CSV files to start again |
 | `python -m experiments.tuning` | repeats the choice of the solver parameters |
 | `make report`, `make slides` | rebuilds the report and the deck from the CSV files (the PDF of the deck needs PowerPoint on Windows) |
 | `make endterm` | builds the five slides for the Endterm, `slides/dastarkhan_endterm.pptx`, with notes, and the progress report `report/progress_report.docx` |
@@ -58,7 +58,7 @@ curl.exe -H "X-Admin-Token: another random text" http://127.0.0.1:8000/admin/exp
 | `docs/problem.md` | problem, model, complexity |
 | `docs/DECISIONS.md` | every assumption and why it was made |
 | `data/generator.py` | synthetic events; assumptions in `docs/DATA.md` |
-| `experiments/` | benchmark, studies, statistics, figures |
+| `experiments/` | benchmark, studies (also of the rule sets: `python -m experiments.studies rule_sets rule_strength`), statistics, figures |
 | `config/team.yaml` | names, IDs and contributions for the report and the slides |
 | `results/` | every number used in the report and the slides |
 | `report/`, `slides/` | the report, the deck with speaker notes, and the code that builds them; picture sources are in `slides/images/SOURCES.md` |

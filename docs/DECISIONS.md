@@ -15,3 +15,7 @@ chooses. See docs/RULES.md.
 | Points of a pair are added | A specific rule does not override a general one; the sum is easier to explain and to check. |
 | A guest is found by code or by a name that only one guest has | The organizer thinks in names; files of the experiments keep codes. |
 | The guest form cannot set name, gender, spouse or "honoured" | These columns belong to the organizer's list. |
+| The rule study uses the organizer's lists (`make_invited`), not the benchmark events | Only these lists have spouses, children, honoured guests and kids' tables, which the rules need. The main benchmark is unchanged. |
+| The same three ready sets in the page and in the study | What the organizer can load is what was measured. |
+| The effect of a rule is counted in the plan (`kept`), not read from the score | The score mixes all rules; the organizer asks whether a wish was followed. The page and the study use the same function. |
+| The slider study scores every plan with the classic rules too | Otherwise plans made for different points cannot be compared. |

@@ -1,6 +1,7 @@
 """Slides with measured results. Every number comes from results/final/ through facts.py."""
 
 from experiments.facts import (
+    RULE_SETS,
     Summary,
     checked_plans,
     colleague_pairs,
@@ -8,6 +9,9 @@ from experiments.facts import (
     largest_always_proven,
     option_gap,
     response_shares,
+    rule_set_plans,
+    rule_set_table,
+    rule_strength_table,
 )
 from slides import charts
 from slides.deck import GREEN, GREY, Deck, table, text
@@ -30,8 +34,7 @@ def exact(deck: Deck, _: Summary) -> None:
         f"""The exact solver returns a plan and a ceiling that no plan can beat. The gap between
 them shows how much could still be missing. [point at the first bar] With the plain model it is
 {gap["none"]:.0f} percent. We added one rule: the neighbours of a guest must fit into the seats left
-at the table. Now it is {gap["cuts"]:.0f} percent. Two textbook tricks, a starting hint and symmetry
-breaking, added nothing on top.
+at the table. Now it is {gap["cuts"]:.0f} percent.
 Files: dastarkhan/solvers/cpsat.py, results/final/cpsat_options.csv.""",
         technical=True,
     )
@@ -89,6 +92,40 @@ Files: results/final/summary.csv, experiments/stats.py.""",
     text(s, 0.7, 6.3, 11.9, 0.5, note, 18)
 
 
+def rule_sets(deck: Deck, _: Summary) -> None:
+    t, small, slider = rule_set_table(SIZE), rule_set_table(60), rule_strength_table()
+    classic, mixed, meet = RULE_SETS
+    s = deck.slide(
+        "New rules change the plan, annealing stays the best",
+        f"""[left chart] We seated the same two hundred guests under three sets of rules. Annealing is
+the best method every time. The manual rule seats family by family, so it loses when the rules
+ask for mixing: it falls from {t.loc[classic, "manual_rule"]:.0f} percent to
+{t.loc[meet, "manual_rule"]:.0f}. [right table] And the plans follow the rules. With the classic
+set, {t.loc[classic, "in_laws_largest"]:.0f} in-laws share a table. With the mixed set it is
+{t.loc[mixed, "in_laws_largest"]:.0f}. With the third set every child sits at a kids' table. No plan
+breaks a rule.
+Files: results/final/rule_sets.csv, rule_strength.csv, experiments/studies.py.""",
+    )
+    charts.rule_sets(s, (0.7, 1.45, 6.6, 4.6), SIZE)
+    rows = [("Set of rules", "Largest group of in-laws at a table", "Children at a kids' table")]
+    for rules, label in zip(
+        RULE_SETS, ("Classic", "In-laws mixed", "Everybody meets"), strict=True
+    ):
+        kids = "with the family" if t.loc[rules, "children_kids_table"] < 100 else "all"
+        rows.append(
+            (label, f"{t.loc[rules, 'in_laws_largest']:.0f} of {t.loc[rules, 'in_laws']:.0f}", kids)
+        )
+    table(s, 7.6, 1.5, (1.9, 1.75, 1.35), rows, size=15, height=0.62, numbers_from=1)
+    content = [
+        f"{rule_set_plans()} plans with 60 and 200 guests, no broken rule",
+        f"Exact solver, 60 guests: gap {small.loc[classic, 'cpsat_gap']:.0f}% with the classic set, "
+        f"{small.loc[meet, 'cpsat_gap']:.0f}% with the third set",
+        f"Elders at the front tables: {slider.near[2]:.0f}% with 2 points, "
+        f"{slider.near[8]:.0f}% with 8 points",
+    ]
+    text(s, 7.6, 4.3, 5.0, 2.4, content, 16, bullets=True, gap=8)
+
+
 def self_service(deck: Deck, _: Summary) -> None:
     shares, known, unknown = field_shares(), response_shares(True), response_shares(False)
     s = deck.slide(
@@ -132,19 +169,19 @@ Files: results/final/summary.csv, mode conference, n 200.""",
 def limits(deck: Deck, _: Summary) -> None:
     s = deck.slide(
         "The program works, but we need real data",
-        """What can we not promise yet? All our data is generated. The weights are our own choice, and
-no elder has checked the kinship rules. The score ignores table size, so some tables stay empty.
-Next, we want a pilot with real invitations, advice from a tamada, and a balance between tables.
-Files: docs/DECISIONS.md, docs/DATA.md.""",
+        """What can we not promise yet? All our data is generated. The ready sets of rules are our
+own choice, and no tamada has checked them. A rule with few points can lose against the others, so
+the page shows how every rule was kept. Next, we want a real guest list and advice from a tamada.
+Files: docs/DECISIONS.md, docs/DATA.md, docs/RULES.md.""",
     )
     problems = [
         "All our data is generated",
-        "We chose the weights and kinship rules ourselves",
-        "Some tables stay empty, because the score ignores table size",
+        "The ready sets of rules are our own choice",
+        "A rule with few points can lose: the page shows how every rule was kept",
     ]
     steps = [
-        "Try it with real invitations",
-        "Ask a tamada and elders about the rules",
+        "Try it with a real guest list",
+        "Ask a tamada and elders about the ready sets",
         "Balance the number of guests per table",
     ]
     for x, head, items in ((0.7, "Problems", problems), (7.0, "Next steps", steps)):
@@ -152,4 +189,5 @@ Files: docs/DECISIONS.md, docs/DATA.md.""",
         text(s, x, 2.5, 5.5, 3.6, items, 22, bullets=True, gap=14)
 
 
-ALL = (exact, heuristics, benchmark, self_service, conference, limits)
+TALK = (exact, heuristics, benchmark, rule_sets, limits)
+BACKUP = (self_service, conference)

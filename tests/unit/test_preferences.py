@@ -4,7 +4,13 @@ from itertools import combinations, product
 
 import pytest
 
-from dastarkhan.adapters.event_rsvp import NEAR_HEAD, breakdown, event_instance, event_problem
+from dastarkhan.adapters.event_rsvp import (
+    NEAR_HEAD,
+    breakdown,
+    event_instance,
+    event_problem,
+    kept,
+)
 from dastarkhan.model.constraints import objective, violations
 from dastarkhan.model.instance import InstanceError
 from dastarkhan.model.weights import PairScorer, event_pair_weight
@@ -166,6 +172,32 @@ def test_kids_table_problems_are_explained():
         event_instance(people, TABLES, [RuleRow(rule="must_together", a="P1", b="K3")], W, prefs)
     free, _ = event_instance(people, TABLES, [], W, EventPreferences(children="free"))
     assert (free.units, free.banned) == (((0, 1), (2,), (3,), (4,)), ())
+
+
+def test_kept_counts_what_the_plan_did_with_the_rules():
+    guests = [
+        guest("A", kin_group="kudalar", spouse="B", household_id="H", age_group="56+"),
+        guest("B", kin_group="kudalar", spouse="A", household_id="H", honoured=True),
+        guest("C", kin_group="kudalar"),
+        guest("K", age_group="0-17"),
+    ]
+    apart = SideRule(a="kudalar", b="kudalar", effect="apart", points=1)
+    problem = event_problem(guests, TABLES, [], EventPreferences(sides=(apart,)))
+    seat = (0, 0, 1, 2)  # the couple at T1, C at T2, the child at the kids' table
+    assert kept(problem, seat) == {
+        "Husband and wife at one table": (1, 1),
+        "Households at one table": (1, 1),
+        "Largest group of kudalar at one table": (2, 3),
+        "Children at a kids' table": (1, 1),
+        "Guests of 56 and older at tables of rank 1 or 2": (1, 1),
+        "Honoured guests at tables of rank 1 or 2": (1, 1),
+    }
+    # a side is reported on request too, and a side without guests is left out
+    plain = event_problem(guests, TABLES, [], EventPreferences())
+    assert "Largest group of kudalar at one table" not in kept(plain, seat)
+    assert kept(plain, (0, 0, 0, 2), ["kudalar", "friends"])[
+        "Largest group of kudalar at one table"
+    ] == (3, 3)
 
 
 def test_elders_and_honoured_guests_near_the_head_table():

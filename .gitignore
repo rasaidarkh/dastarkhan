@@ -10,3 +10,6 @@ __pycache__/
 # copies for the team chat and Word lock files
 for_group/
 ~$*
+
+# parts of screenshots, cut out when the deck is built
+slides/images/*_part.png

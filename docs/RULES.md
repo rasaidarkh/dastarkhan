@@ -75,6 +75,35 @@ pairs:
 - {a: Dana Mamyrova, b: Kairat Abenov, effect: apart}
 ```
 
+## What the rules do: two experiments
+
+`python -m experiments.studies rule_sets rule_strength` writes `results/final/rule_sets.csv` and
+`rule_strength.csv`. Lists of 60 and 200 invited guests, five lists per size, all six methods.
+All 180 plans are without a broken rule. Means for 200 guests:
+
+| Set of rules | Pairs with a penalty | Largest group of in-laws at a table | Children at kids' tables | Annealing | Exact, 60 s | Manual rule |
+|---|---|---|---|---|---|---|
+| Classic | 0 | 10.0 of 34 | 15% | 100% | 77% | 86% |
+| In-laws mixed with the hosts | 434 | 4.6 of 34 | 9% | 100% | 79% | 80% |
+| Everybody meets new people | 1,102 | 3.6 of 34 | 100% | 100% | 79% | 59% |
+
+The last three columns are the quality in percent of the best known plan. Without the rule of
+the kids' table, the kids' tables are ordinary tables. Penalties make the exact model harder:
+with 60 guests its gap after one minute is 7%, 7% and 13% for the three sets.
+
+The second experiment moves one slider of the classic set, the points for an elder at the head
+table, for 200 guests:
+
+| Points | 0 | 1 | 2 | 3 | 4 | 6 | 8 | 10 |
+|---|---|---|---|---|---|---|---|---|
+| Elders at tables of rank 1 or 2 | 12% | 26% | 34% | 39% | 43% | 61% | 70% | 70% |
+| Value by the classic rules | 99.5% | 99.9% | 100.0% | 100.2% | 100.1% | 100.0% | 100.1% | 100.4% |
+
+So the default of 2 points is weak, and 8 points fill the front tables with elders and their
+families. The value by the classic rules stays within the noise of the search: many plans are
+almost equally good, and a rule chooses among them. Look at "How the rules were kept" after
+every change of the points.
+
 ## Limits
 
 - The points are still chosen by a person. The constructor moves this choice from us to the

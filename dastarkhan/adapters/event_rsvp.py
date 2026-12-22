@@ -218,6 +218,49 @@ def breakdown(problem: EventProblem, seat: Sequence[int]) -> dict[str, float]:
     return total
 
 
+def kept(
+    problem: EventProblem, seat: Sequence[int], sides: Iterable[str] | None = None
+) -> dict[str, tuple[int, int]]:
+    """How a seating treats families, sides, children and the seats near the head table.
+
+    Every value is (how many, out of how many). For a side the first number is its largest group
+    at one table. Without sides, those are reported that the preferences ask to sit apart.
+    """
+    ins, people = problem.instance, problem.people
+    at = {g.guest_id: seat[i] for i, g in enumerate(people)}
+    found: dict[str, tuple[int, int]] = {}
+    couples = [tuple(pair) for pair in problem.scorer.spouses]
+    if couples:
+        same = sum(at[a] == at[b] for a, b in couples)
+        found["Husband and wife at one table"] = (same, len(couples))
+    homes: dict[str, set[int]] = {}
+    for g in people:
+        if g.household_id:
+            homes.setdefault(g.household_id, set()).add(at[g.guest_id])
+    if homes:
+        found["Households at one table"] = (sum(len(t) == 1 for t in homes.values()), len(homes))
+    if sides is None:
+        rules = problem.scorer.prefs.sides
+        sides = [r.a for r in rules if r.a == r.b and r.effect == "apart"]
+    for side in sides:
+        members = [at[g.guest_id] for g in people if g.kin_group == side]
+        if members:
+            largest = max(members.count(table) for table in set(members))
+            found[f"Largest group of {side} at one table"] = (largest, len(members))
+    children = [g for g in people if g.age_group == CHILD]
+    if children and any(t.kids for t in ins.tables):
+        there = sum(ins.tables[at[g.guest_id]].kids for g in children)
+        found["Children at a kids' table"] = (there, len(children))
+    for label, group in (
+        ("Guests of 56 and older", [g for g in people if g.age_group == ELDER]),
+        ("Honoured guests", [g for g in people if g.honoured]),
+    ):
+        if group:
+            near = sum(ins.tables[at[g.guest_id]].prestige <= 2 for g in group)
+            found[f"{label} at tables of rank 1 or 2"] = (near, len(group))
+    return found
+
+
 def _notes(
     people: list[GuestRow], index: dict[str, int], ins: Instance, prefs: EventPreferences
 ) -> list[str]:

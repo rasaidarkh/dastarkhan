@@ -15,7 +15,7 @@ import streamlit as st
 from pydantic import ValidationError
 
 from dastarkhan.adapters.csv_import import ImportProblems, Rows, load_rows
-from dastarkhan.adapters.event_rsvp import EventProblem, breakdown
+from dastarkhan.adapters.event_rsvp import EventProblem, breakdown, kept
 from dastarkhan.adapters.sheets import (
     display_names,
     frame_of,
@@ -290,38 +290,7 @@ def who_sits_where(ins: Instance, seat: Sequence[int], names: dict[str, str]) ->
 
 def kept_rules(problem: EventProblem, seat: Sequence[int]) -> pd.DataFrame:
     """How the plan treats families, children and the seats near the head table."""
-    ins, people = problem.instance, problem.people
-    at = {g.guest_id: seat[i] for i, g in enumerate(people)}
-    lines = []
-    couples = [tuple(pair) for pair in problem.scorer.spouses]
-    if couples:
-        same = sum(at[a] == at[b] for a, b in couples)
-        lines.append(("Husband and wife at one table", f"{same} of {len(couples)}"))
-    homes: dict[str, set[int]] = {}
-    for g in people:
-        if g.household_id:
-            homes.setdefault(g.household_id, set()).add(at[g.guest_id])
-    if homes:
-        whole = sum(len(tables) == 1 for tables in homes.values())
-        lines.append(("Households at one table", f"{whole} of {len(homes)}"))
-    for rule in problem.scorer.prefs.sides:
-        members = [at[g.guest_id] for g in people if g.kin_group == rule.a]
-        if rule.a == rule.b and rule.effect == "apart" and members:
-            largest = max(members.count(table) for table in set(members))
-            lines.append(
-                (f"Largest group of {rule.a} at one table", f"{largest} of {len(members)}")
-            )
-    children = [g for g in people if g.age_group == "0-17"]
-    if children and any(t.kids for t in ins.tables):
-        there = sum(ins.tables[at[g.guest_id]].kids for g in children)
-        lines.append(("Children at a kids' table", f"{there} of {len(children)}"))
-    for label, group in (
-        ("Guests of 56 and older", [g for g in people if g.age_group == "56+"]),
-        ("Honoured guests", [g for g in people if g.honoured]),
-    ):
-        if group:
-            near = sum(ins.tables[at[g.guest_id]].prestige <= 2 for g in group)
-            lines.append((f"{label} at tables of rank 1 or 2", f"{near} of {len(group)}"))
+    lines = [(rule, f"{n} of {total}") for rule, (n, total) in kept(problem, seat).items()]
     return pd.DataFrame(lines, columns=["Rule", "Kept"])
 
 
@@ -350,7 +319,8 @@ def show_seating(
             sorted(parts.items(), key=lambda p: -abs(p[1])), columns=["Reason", "Points"]
         )
         right.markdown("**Where the points come from**")
-        right.dataframe(table, hide_index=True)
+        one_decimal = {"Points": st.column_config.NumberColumn(format="%.1f")}
+        right.dataframe(table, hide_index=True, column_config=one_decimal)
     plan = [
         (p.id, names.get(p.id, ""), ins.tables[t].id)
         for p, t in zip(ins.persons, result.assignment, strict=True)

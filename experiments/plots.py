@@ -11,7 +11,15 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
 from experiments.common import ROOT
-from experiments.facts import field_shares, option_gap, read, response_shares
+from experiments.facts import (
+    RULE_SETS,
+    field_shares,
+    option_gap,
+    read,
+    response_shares,
+    rule_set_table,
+    rule_strength_table,
+)
 
 FIGURES = ROOT / "figures"
 INK, MUTED, GRID = "#2B2B2B", "#5F5F5F", "#E3E3E3"
@@ -67,7 +75,7 @@ def size_axis(ax: Axes, sizes: list[int]) -> None:
 
 def method_lines(column: str, name: str, label: str, log: bool, factor: float) -> None:
     table = read("summary")
-    figure, axes = plt.subplots(1, 2, figsize=(7.2, 2.9), sharey=True)
+    figure, axes = plt.subplots(1, 2, figsize=(7.2, 2.45), sharey=True)
     for ax, (mode, title) in zip(axes, MODES.items(), strict=True):
         part = table[table["mode"] == mode]
         for method, (text, color, marker, line) in STYLE.items():
@@ -80,7 +88,7 @@ def method_lines(column: str, name: str, label: str, log: bool, factor: float) -
             ax.set_yscale("log")
     axes[0].set_ylabel(label)
     handles, labels = axes[0].get_legend_handles_labels()
-    figure.legend(handles, labels, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.13))
+    figure.legend(handles, labels, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.16))
     save(figure, name)
 
 
@@ -188,6 +196,40 @@ def sparsification() -> None:
     save(figure, "sparsification")
 
 
+def rule_sets() -> None:
+    """Left: every method under three sets of rules. Right: one slider of the constructor."""
+    figure, (left, right) = plt.subplots(1, 2, figsize=(7.2, 2.9), width_ratios=(1.15, 1))
+    table = rule_set_table(200)
+    order = ["random", "greedy", "manual_rule", "cpsat", "tabu", "sa"]
+    marks = zip(RULE_SETS.items(), ((TEAL, "s"), (OCHRE, "o"), (TERRACOTTA, "^")), strict=True)
+    for (rules, label), (color, marker) in marks:
+        values = [table.loc[rules, m] for m in order]
+        left.plot(values, range(len(order)), marker, color=color, label=label, markersize=7)
+    left.set_yticks(range(len(order)), [STYLE[m][0] for m in order])
+    left.set_xlim(35, 103)
+    left.set_xlabel("Quality, % of the best known plan")
+    left.grid(axis="y")
+    left.grid(False, axis="x")
+    left.set_title("Six methods, three sets of rules", pad=38)
+    left.legend(loc="lower left", bbox_to_anchor=(-0.02, 1.0), fontsize=8, borderaxespad=0,
+                labelspacing=0.2)  # fmt: skip
+    slider = rule_strength_table()
+    for column, color, marker, line, label in (
+        ("value", OCHRE, "o", "-", "Value by the classic rules"),
+        ("near", TEAL, "s", "-", "Elders at the front tables"),
+    ):
+        right.plot(slider.index, slider[column], line, color=color, marker=marker, label=label)
+    right.set_ylim(0, 105)
+    right.set_xticks(list(slider.index))
+    right.set_xlabel("Points for an elder at the head table")
+    right.set_ylabel("%")
+    right.set_title("One slider of the constructor", pad=38)
+    right.legend(loc="lower left", bbox_to_anchor=(-0.02, 1.0), fontsize=8, borderaxespad=0,
+                 labelspacing=0.2)  # fmt: skip
+    figure.tight_layout(w_pad=2)
+    save(figure, "rule_sets")
+
+
 if __name__ == "__main__":
     FIGURES.mkdir(exist_ok=True)
     method_lines("share_of_best", "quality", "Quality, % of best known", False, 100)
@@ -197,3 +239,4 @@ if __name__ == "__main__":
     self_service()
     replanning()
     sparsification()
+    rule_sets()

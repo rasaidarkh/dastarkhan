@@ -1,13 +1,13 @@
-# Speaker notes
+# Speaker notes for the Final
 
-605 words for 5 minutes, about 121 words per minute. Square brackets are actions, not words.
+574 words, about 4:44 of the 5 minutes, then the live demo (2 minutes) and questions (2 minutes). Square brackets are actions, not words.
 
-| Speaker | Slides |
-|---|---|
-| Alisher Dautov | 1, 2, 3, 10 |
-| Dias Yerlan | 4, 5, 6 |
-| Anuza Akturina | 7, 8, 9, 11 |
-| Rassul Aidarkhanov | 12 and the live demo |
+| Speaker | Slides | Responsible for |
+|---|---|---|
+| Alisher Dautov | 1, 2, 3 | Problem, data and weights |
+| Dias Yerlan | 4, 5 | Model and exact solver (CP-SAT) |
+| Anuza Akturina | 6, 7, 8 | Fast methods and experiments |
+| Rassul Aidarkhanov | 9, 10, 11 and the live demo | Prototype, tests and live demo |
 
 ## 1. Dastarkhan
 
@@ -17,86 +17,96 @@ Good afternoon. We are team Dastarkhan. We let a computer decide who sits with w
 
 ## 2. Seating 300 guests by hand leads to mistakes
 
-0:07 to 0:40, Alisher Dautov
+0:07 to 0:32, Alisher Dautov
 
-Imagine a toi with three hundred guests and one spreadsheet. [point at table 7] Two people who do not speak to each other got the same table, and nobody noticed. At conferences it is the opposite: colleagues who meet every day end up side by side. Even a modest wedding costs four to five million tenge, without the menu and the rings. It should not fail because of a seating plan.
+Imagine a toi with three hundred guests and one spreadsheet. [point at table 7] Two people who do not speak to each other got the same table, and nobody noticed. Even a modest wedding costs four to five million tenge, without the menu and the rings. It should not fail because of a seating plan.
 
-## 3. We cannot try every possible plan
+## 3. Now the organizer chooses the rules
 
-0:40 to 1:10, Alisher Dautov
+0:32 to 1:11, Alisher Dautov
 
-Why not simply try every plan? The number of plans is a one with 385 zeros. In two thousand twelve, two researchers gave a wedding with one hundred and seven guests to professional software. After thirty-six hours it had a good plan, but they reported no proof that it was the best. So we compare exact search with fast methods.
+At the Endterm you told us that fixed weights are too simple and that the organizer should decide. So we built a rule constructor. [point at the table] The organizer keeps the guest list with names and says what matters: which family sides sit together or apart, husband and wife, children, elders near the head table. Every rule either gives points or always holds. There are three ready sets to start from, for example in-laws mixed with the relatives of the hosts.
 
-## 4. The program is not only for weddings
+## 4. Good neighbours bring points to the plan
 
-1:10 to 1:33, Dias Yerlan
+1:11 to 1:46, Dias Yerlan
 
-This is not only about weddings. At a toi, guests fill in a link themselves. At a conference, we know the profiles and mix people by topic. In a class, tables become project teams. In a dormitory, they become rooms. We built and tested the first two.
+Every rule becomes a number in one model. A rule with points gives a value to a pair of guests, and we maximize the total value of people who share a table. [point at the tables] A rule that always holds becomes a constraint: no table is overfilled, a household stays together, and people in conflict are apart. We cannot try every plan: for three hundred guests their number is a one with 385 zeros.
 
-## 5. Good neighbours bring points to the plan
+## 5. One extra rule helped the exact solver most
 
-1:33 to 2:00, Dias Yerlan
+1:46 to 2:14, Dias Yerlan
 
-Every pair of people has a value: same family, same language, a personal wish. We maximize the total value of people who share a table. [point at the tables] Three rules are never broken: no table is overfilled, a household stays together, and people in conflict are apart. This is graph partitioning, a problem known to be hard.
+The exact solver returns a plan and a ceiling that no plan can beat. The gap between them shows how much could still be missing. [point at the first bar] With the plain model it is 429 percent. We added one rule: the neighbours of a guest must fit into the seats left at the table. Now it is 8 percent.
 
-## 6. One extra rule helped the exact solver most
+## 6. Fast methods improve a plan step by step
 
-2:00 to 2:34, Dias Yerlan
-
-The exact solver returns a plan and a ceiling that no plan can beat. The gap between them shows how much could still be missing. [point at the first bar] With the plain model it is 429 percent. We added one rule: the neighbours of a guest must fit into the seats left at the table. Now it is 8 percent. Two textbook tricks, a starting hint and symmetry breaking, added nothing on top.
-
-## 7. Fast methods improve a plan step by step
-
-2:34 to 3:02, Anuza Akturina
+2:14 to 2:42, Anuza Akturina
 
 For large events we improve a plan step by step. Annealing tries a random swap and sometimes accepts a worse plan, so it can leave a dead end. Tabu takes the best of all swaps and forbids going back. [point at the numbers] A separate checker found no broken rule. On small events the exact solver agrees with trying every plan.
 
-## 8. From 200 guests on, annealing is the best
+## 7. From 200 guests on, annealing is the best
 
-3:02 to 3:34, Anuza Akturina
+2:42 to 3:13, Anuza Akturina
 
 [left chart] One hundred percent is the best plan any method found. The exact solver wins up to sixty guests. From one hundred on, annealing is as good or better. At two hundred it beats a careful manual rule by 19 percent. [right chart] The exact solver uses its full minute. Annealing needs 11 seconds for a thousand guests, and at most 8 percent can be missing.
 
-## 9. The family side is the most important answer
+## 8. New rules change the plan, annealing stays the best
 
-3:34 to 3:58, Anuza Akturina
+3:13 to 3:53, Anuza Akturina
 
-What do we need to ask the guests? [left chart] The household alone gives 46 percent of the quality, like random seating. With the family side it is 91. [right chart] If thirty percent do not answer, we lose 13 percent, but only 3 if the organizer fills in the family side.
+[left chart] We seated the same two hundred guests under three sets of rules. Annealing is the best method every time. The manual rule seats family by family, so it loses when the rules ask for mixing: it falls from 86 percent to 59. [right table] And the plans follow the rules. With the classic set, 10 in-laws share a table. With the mixed set it is 5. With the third set every child sits at a kids' table. No plan breaks a rule.
 
-## 10. It works for conferences too
+## 9. The program works, but we need real data
 
-3:58 to 4:21, Alisher Dautov
+3:53 to 4:21, Rassul Aidarkhanov
 
-The same engine seats a conference with two hundred people. The usual rule only spreads colleagues. Then tablemates share little: 17 percent of the best possible match. Our plan reaches 80. It has a price: 10 pairs of colleagues sit together instead of 2, out of about 850.
+What can we not promise yet? All our data is generated. The ready sets of rules are our own choice, and no tamada has checked them. A rule with few points can lose against the others, so the page shows how every rule was kept. Next, we want a real guest list and advice from a tamada.
 
-## 11. The program works, but we need real data
+## 10. Now live: one guest list, three sets of rules
 
-4:21 to 4:47, Anuza Akturina
+4:21 to 4:28, Rassul Aidarkhanov
 
-What can we not promise yet? All our data is generated. The weights are our own choice, and no elder has checked the kinship rules. The score ignores table size, so some tables stay empty. Next, we want a pilot with real invitations, advice from a tamada, and a balance between tables.
+Now live: one guest list with sixty guests, and three sets of rules.
 
-## 12. Now we show it live with 200 guests
+## Live demo
 
-4:47 to 5:00, Rassul Aidarkhanov
+2 minutes, Rassul Aidarkhanov. The script with the numbers to expect is in docs/DEMO.md.
 
-Now live. One guest fills in the form. We seat two hundred guests. Then four people cancel, and we repair the plan without moving everybody.
+## 11. Thank you! Questions?
+
+4:28 to 4:44, Rassul Aidarkhanov
+
+Each of us is responsible for one part and answers questions about it. The code was written with the AI assistant Claude Code under our direction. Thank you. We are happy to answer.
 
 ## After the talk
 
-Live demo: 2 minutes, Rassul Aidarkhanov, script in docs/DEMO.md.
-
-Questions: 2 minutes. Slides A1 to A6 are backup.
+Questions: 2 minutes. The slides after the last one are backup for questions.
 
 ## Likely questions
+
+**What changed after the Endterm?** The weights became data. The organizer keeps the guest list with names and builds the rules: family sides together or apart, husband and wife, children, elders and honoured guests, named guests. Each rule gives points or always holds. We also ran the six methods under three sets of rules.
+
+**Where do the weights come from?** The ready sets are our own choice, and the organizer can change every number. If a toi weight changes by half, the new plan loses on average at most 0.7%, measured with the original weights. So small changes matter little; the kind of rule matters more.
+
+**How should an organizer choose the points?** By looking at the result, not at the numbers. The page shows how every rule was kept. Example: with 2 points for elders, 34% of them sit at the front tables. With 8 points it is 70%, and the plan keeps 100% of its value by the classic rules.
+
+**What if two rules contradict each other?** Rules with points are traded off by the score. Rules that always hold can make an event impossible. Then the program names the rule, for example that the children do not fit at the kids' tables.
+
+**Did the solvers need new code for the rules?** Almost none. Every rule becomes a pair value, a seat bonus, a merged group, a conflict or a banned table. Only the banned table is new, for the kids' table.
+
+**Why is the exact solver worse with the new rules?** Penalties weaken its ceiling. With 60 guests the gap after one minute is 7% with the classic set and 13% with the set where everybody meets new people.
 
 **Why does the exact solver get better again at 500 guests?** Above 200 people it uses only the 20 strongest pairs per person. The smaller model is easier to search. It would also help at 200 guests (slide A3), but the plans stay 3% behind annealing.
 
 **Why not give the exact solver more time?** We tried four minutes instead of one. With 100 guests the gap falls only from 6.0% to 5.7%.
 
-**How do you know that the programs are correct?** On 30 small events the exact solver equals trying every plan. A checker that shares no code with the solvers scores every plan again.
-
-**Where do the weights come from?** They are our own choice. If any toi weight changes by half, the new plan loses on average at most 0.7%, measured with the original weights. So the result does not depend much on them.
+**How do you know that the programs are correct?** On small events the exact solver equals trying every plan, also with random rules of every kind. A checker that shares no code with the solvers scores every plan again.
 
 **Why is greedy worse than the manual rule?** Greedy reaches 56% and the manual rule 84% at 200 guests. Almost all pairs share something, for example a language. So greedy fills open tables with slightly suitable guests and mixes families. The manual rule seats family by family.
 
+**Do guests still fill in a form?** They can: the form with a personal link still works. For the Final the organizer enters the list, as the review suggested.
+
 **Is the data real?** No. Everything is generated; the assumptions are on slide A6.
+
+**Who did what?** Answer in your own words and truthfully. The last slide says what each of us is responsible for. The code was written with Claude Code; the report says so.

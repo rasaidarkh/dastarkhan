@@ -79,10 +79,12 @@ class Report:
         run.font.size, run.font.color.rgb = Pt(size), color
 
     def _runs(self, paragraph: Any, content: str) -> None:
-        """**bold** and `code` are supported."""
-        for part in re.split(r"(\*\*.+?\*\*|`.+?`)", content):
+        """**bold**, *italic* and `code` are supported."""
+        for part in re.split(r"(\*\*.+?\*\*|\*.+?\*|`.+?`)", content):
             if part.startswith("**"):
                 paragraph.add_run(part[2:-2]).bold = True
+            elif part.startswith("*"):
+                paragraph.add_run(part[1:-1]).italic = True
             elif part.startswith("`"):
                 run = paragraph.add_run(part[1:-1])
                 run.font.name, run.font.size = "Consolas", Pt(9.5)
@@ -118,8 +120,12 @@ class Report:
         rows: Sequence[Sequence[str]],
         widths: Sequence[float],
         numbers_from: int,
+        may_break: bool = False,
     ) -> None:
-        """First row is the header. Widths are relative. Columns from numbers_from align right."""
+        """First row is the header. Widths are relative. Columns from numbers_from align right.
+
+        A long table that may break continues on the next page under a repeated header.
+        """
         self.tables += 1
         self.md += [f"**Table {self.tables}.** {caption}", ""]
         self.md += ["| " + " | ".join(rows[0]) + " |", "|" + "---|" * len(rows[0])]
@@ -143,7 +149,7 @@ class Report:
                 paragraph = cell.paragraphs[0]
                 paragraph.paragraph_format.space_after = Pt(1)
                 paragraph.paragraph_format.space_before = Pt(1)
-                paragraph.paragraph_format.keep_with_next = r < len(rows) - 1
+                paragraph.paragraph_format.keep_with_next = not may_break and r < len(rows) - 1
                 if c >= numbers_from:
                     paragraph.alignment = WD_ALIGN_PARAGRAPH.RIGHT
                 self._runs(paragraph, value)

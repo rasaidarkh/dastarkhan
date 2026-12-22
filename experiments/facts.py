@@ -145,3 +145,56 @@ def colleague_pairs(n: int) -> float:
         counts = groups.value_counts()
         total += int((counts * (counts - 1) // 2).sum())
     return total / 5
+
+
+RULE_SETS = {
+    "classic": "Classic: every side together",
+    "mixed_in_laws": "In-laws mixed with the hosts",
+    "acquaintance": "Everybody meets new people",
+}
+
+
+def rule_set_plans() -> int:
+    """Plans of the rule set study that the independent referee checked, all without violation."""
+    plans = read("rule_sets").dropna(subset="objective")
+    if (plans.violations != 0).any():
+        raise ValueError("a plan breaks a rule")
+    return len(plans)
+
+
+def rule_set_table(n: int) -> pd.DataFrame:
+    """One line per set of rules, means over the seeds.
+
+    Quality of every method in percent of the best known plan, penalties in the instance, the
+    exact solver's gap, the distance of annealing to the bound, and how the plan made by
+    annealing keeps the rules. For the in-laws it is their largest group at one table.
+    """
+    d = read("rule_sets")
+    d = d[d.n == n].copy()
+    key = [d.rules, d.seed]
+    d["share"] = 100 * d.objective / d.groupby(key).objective.transform("max")
+    d["behind"] = 100 * (d.groupby(key).upper_bound.transform("min") / d.objective - 1)
+    table = d.pivot_table(index="rules", columns="method", values="share")
+    exact, sa = (d[d.method == m].groupby("rules") for m in ("cpsat", "sa"))
+    table["penalty_pairs"] = sa.penalty_pairs.mean()
+    table["pairs"] = sa.pairs.mean()
+    table["cpsat_gap"] = 100 * exact.cpsat_gap.mean()
+    table["proven"] = exact.status.agg(lambda s: int((s == "optimal").sum()))
+    table["sa_behind_bound"] = sa.behind.mean()
+    table["sa_runtime"] = sa.runtime_s.mean()
+    table["cpsat_runtime"] = exact.runtime_s.mean()
+    for column in ("spouses", "households", "children_kids_table", "elders_near", "honoured_near"):
+        table[column] = 100 * sa[column].sum() / sa[f"{column}_of"].sum()
+    table["in_laws_largest"] = sa.in_laws_largest.mean()
+    table["in_laws"] = sa.in_laws_largest_of.mean()
+    return table.loc[list(RULE_SETS)]
+
+
+def rule_strength_table() -> pd.DataFrame:
+    """By points for elders: elders at the front tables and the value by the classic rules, in %."""
+    d = read("rule_strength").copy()
+    if (d.violations != 0).any():
+        raise ValueError("a plan breaks a rule")
+    d["near"] = 100 * d.elders_near / d.elders
+    d["value"] = 100 * d.classic_value / d.classic_best
+    return d.groupby("strength")[["near", "value"]].mean()
