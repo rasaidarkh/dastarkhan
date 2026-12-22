@@ -183,12 +183,12 @@ class Report:
         title.add_run(f"Figure {self.figures}. ").bold = True
         title.add_run(caption)
 
-    def save(self, folder: Path) -> Path:
-        (folder / "report.md").write_text("\n".join(self.md), encoding="utf-8", newline="\n")
+    def save(self, folder: Path, name: str = "report") -> Path:
+        (folder / f"{name}.md").write_text("\n".join(self.md), encoding="utf-8", newline="\n")
         properties = self.word.core_properties
         properties.title, properties.author = self.md[0].removeprefix("# "), "Team Dastarkhan"
         # The template of python-docx leaves out this attribute, which the file format requires.
         self.word.settings.element.find(qn("w:zoom")).set(qn("w:percent"), "100")
-        target = folder / "report.docx"
+        target = folder / f"{name}.docx"
         self.word.save(str(target))
         return target

@@ -1,13 +1,15 @@
 # Names for the report and the slides, contributions for the table in the report.
 # speaker is the part of the talk (A, B, C, D); swap the letters to swap the parts.
 # area is the part this person is responsible for and explains (slide in the Endterm deck).
-# The areas were proposed, not agreed: change them if the team decides otherwise.
+# final is the task of this person before the Final (last slide of the Endterm deck).
+# The areas and tasks were proposed, not agreed: change them if the team decides otherwise.
 # After a change: make report, make slides, make endterm.
 members:
   - name: Rassul Aidarkhanov
     id: 26MD0216
     speaker: D
     area: "Prototype, tests and live demo"
+    final: "Guest form: names instead of guest codes"
     report: ""           # what this person really did, in the own words
     modules: ""
     slides: ""
@@ -15,6 +17,7 @@ members:
     id: 26MD0217
     speaker: C
     area: "Fast methods and experiments"
+    final: "Analysis of the runs with up to 1,000 guests"
     report: ""
     modules: ""
     slides: ""
@@ -22,6 +25,7 @@ members:
     id: 26MD0233
     speaker: A
     area: "Problem, data and weights"
+    final: "Check the weights with a person who has organized a toi"
     report: ""
     modules: ""
     slides: ""
@@ -29,6 +33,7 @@ members:
     id: 26MD0236
     speaker: B
     area: "Model and exact solver (CP-SAT)"
+    final: "Balance between tables in the model, so that no table stays empty"
     report: ""
     modules: ""
     slides: ""

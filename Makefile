@@ -46,6 +46,7 @@ report:
 slides:
 	$(PY) -m slides.build
 
-# The shorter deck for the Endterm; the deck for the Final is not touched.
+# The five slides and the progress report for the Endterm; the files for the Final are not touched.
 endterm:
 	$(PY) -m slides.endterm
+	$(PY) -m report.progress

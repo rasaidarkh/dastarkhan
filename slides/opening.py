@@ -21,7 +21,7 @@ from slides.deck import (
 FOOD = "Photo: Symbat Bolatova, Wikimedia Commons, CC BY-SA 4.0"
 
 
-def title(deck: Deck) -> None:
+def title(deck: Deck, subtitle: str = "Who should sit with whom at a big event?") -> None:
     s = deck.slide(
         "Dastarkhan",
         "Good afternoon. We are team Dastarkhan. We let a computer decide who sits with whom.",
@@ -29,7 +29,7 @@ def title(deck: Deck) -> None:
     )
     place(s.shapes.title, 0.7, 1.5, 5.4, 1.1)
     s.shapes.title.text_frame.paragraphs[0].runs[0].font.size = Pt(50)
-    text(s, 0.7, 2.75, 5.2, 0.9, "Who should sit with whom at a big event?", 22, color=GREEN)
+    text(s, 0.7, 2.75, 5.2, 0.9, subtitle, 22, color=GREEN)
     text(s, 0.7, 4.1, 5.2, 1.8, [m.name for m in TEAM], 18, gap=4)
     alt = "A table with baursaks, kazy, fruit and sweets"
     picture(s, IMAGES / "dastarkhan.jpg", alt, 6.4, 0, 6.933, 6.45)
