@@ -7,7 +7,7 @@ from dastarkhan.schemas import RuleRow, TableRow
 
 
 def to_tables(rows: Iterable[TableRow]) -> tuple[Table, ...]:
-    return tuple(Table(r.table_id, r.capacity, r.prestige) for r in rows)
+    return tuple(Table(r.table_id, r.capacity, r.prestige, r.kids) for r in rows)
 
 
 def split_rules(

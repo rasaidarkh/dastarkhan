@@ -4,6 +4,7 @@
 |---|---|
 | What is stored | guest code, attendance, number of companions, language, kin group, age group, household code, wishes |
 | What is not stored | names, phone numbers, e-mail, names of companions, IP addresses |
+| The organizer's own list | may hold names, gender, spouse and a mark for honoured guests. It is a file on the organizer's computer and is never sent anywhere; the guest form cannot set these columns |
 | Where | one SQLite file on the organizer's computer |
 | For how long | until 30 days after the event; expired events are deleted the next time the service uses the database |
 | Delete earlier | `DELETE /admin/event/{event}` with the admin token |

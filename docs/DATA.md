@@ -10,9 +10,9 @@ assumptions and should be replaced when a real guest list becomes available.
 
 | File | Columns |
 |---|---|
-| people.csv (toi) | guest_id, attending, companions, language, kin_group, age_group, household_id, sit_with, avoid |
+| people.csv (toi) | guest_id, attending, companions, language, kin_group, age_group, household_id, sit_with, avoid; in the organizer's own list also name, gender, spouse, honoured |
 | people.csv (conference) | attendee_id, organization, role, topics, session_track, goal, language |
-| tables.csv | table_id, capacity, prestige (1 = head table) |
+| tables.csv | table_id, capacity, prestige (1 = head table), kids (a children's table, optional) |
 | rules.csv | rule, a, b |
 
 Lists inside a cell are separated by `;`. Allowed values are defined in `dastarkhan/schemas.py`.
@@ -31,6 +31,20 @@ Lists inside a cell are separated by `;`. Allowed values are defined in `dastark
 | Language inside a household | the same for everybody |
 | Table ranks | one head table, then rings of about 20%, 40% and 40% of the tables |
 
+## Toi, the organizer's own list
+
+`data/main/toi_invited_60` is a list as an organizer would write it: every person is a row with a
+name. `make_invited` in the generator creates it. The names are invented: common first names and
+surnames combined at random. The experiments of the report do not use this list.
+
+| Assumption | Value |
+|---|---|
+| Households | the same sizes as above; the first two members are husband and wife |
+| Children under 18 | 60% of the third and later members of a household |
+| Honoured guests | 6% of the adults in couples and of single guests |
+| Wishes known to the organizer | 15% of the adults, one wish each |
+| Kids' tables | one seat for every child, besides the ordinary tables |
+
 ## Conference
 
 | Assumption | Value |
@@ -46,5 +60,5 @@ Lists inside a cell are separated by `;`. Allowed values are defined in `dastark
 
 - Real kin groups overlap: one person can be a relative and a colleague.
 - Real conflicts cluster around a few people; ours are spread at random.
-- Children are not modelled.
+- Children exist only in the organizer's own list, not in the forms of the experiments.
 - Guests may answer strategically, for example by naming popular guests.

@@ -83,4 +83,6 @@ def contract(ins: Instance) -> UnitProblem:
         only = np.zeros(n_tables, dtype=np.bool_)
         only[t] = True
         allowed[unit_of[i]] &= only
+    for i, t in ins.banned:
+        allowed[unit_of[i], t] = False
     return UnitProblem(ins.units, size, capacity, weight, bonus, conflict, allowed, constant)

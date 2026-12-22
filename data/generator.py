@@ -37,6 +37,21 @@ HAS_WISHES = 0.35
 WISH_IN_OWN_GROUP = 0.85
 CONFLICTS_PER_GUEST = 0.03
 CONFLICT_CONFIRMED = 0.80
+# --- toi, the organizer's own list ---
+CHILD_AMONG_FURTHER_MEMBERS = 0.6  # third and later members of a household who are under 18
+HONOURED = 0.06  # share of adults whom the organizer marks as honoured guests
+WISHES_KNOWN_TO_ORGANIZER = 0.15
+# Invented people: common first names and surnames combined at random.
+MEN = ("Arman", "Daulet", "Nurlan", "Bolat", "Serik", "Askar", "Kanat", "Timur", "Aidos", "Marat",
+       "Ruslan", "Azamat", "Bauyrzhan", "Sanzhar", "Yerzhan", "Talgat", "Zhandos", "Madi",
+       "Olzhas", "Daniyar", "Nurzhan", "Kairat", "Samat", "Galym")  # fmt: skip
+WOMEN = ("Aigerim", "Dinara", "Gulnara", "Saule", "Aliya", "Madina", "Zhanar", "Asel", "Kamila",
+         "Aizhan", "Botagoz", "Karlygash", "Gulmira", "Nazgul", "Dana", "Ainur", "Zarina",
+         "Togzhan", "Meruyert", "Sholpan", "Aruzhan", "Zhuldyz", "Laura", "Aida")  # fmt: skip
+SURNAMES = ("Akhmetov", "Omarov", "Suleimenov", "Abdrakhmanov", "Kaliyev", "Zhumabayev", "Ospanov",
+            "Iskakov", "Tulegenov", "Mukanov", "Sadykov", "Kassymov", "Baimukhanov", "Nurpeisov",
+            "Kenzhebayev", "Amanzholov", "Yessenov", "Kurmangaliyev", "Zhunusov", "Abenov",
+            "Sarsenbayev", "Mamyrov", "Utepov", "Bekov")  # fmt: skip
 # --- conference ---
 CONFERENCE_TABLE = 8
 PEOPLE_PER_ORGANIZATION = 6
@@ -172,6 +187,96 @@ def make_event(n_people: int, seed: int) -> Dataset:
     return Dataset((*couple, *guests), tables, tuple(rules))
 
 
+def make_invited(n_people: int, seed: int) -> Dataset:
+    """The organizer's own list: every person is a named row with gender, spouse and age.
+
+    Households are a couple and, from the third member on, their children. Besides the ordinary
+    tables there are kids' tables with a seat for every child; they matter only if the organizer
+    asks for a kids' table.
+    """
+    rng = Random(f"invited-{n_people}-{seed}")
+
+    taken: set[str] = set()
+
+    def person(code: str, man: bool, surname: str, **cells: object) -> GuestRow:
+        name = ""
+        while not name or name in taken:  # a name is given only once, so it identifies a guest
+            name = f"{rng.choice(MEN if man else WOMEN)} {surname if man else surname + 'a'}"
+        taken.add(name)
+        base = {"attending": "yes", "companions": 0, "gender": "m" if man else "f"}
+        return GuestRow.model_validate({**base, **cells, "guest_id": code, "name": name})
+
+    family = rng.choice(SURNAMES)
+    newlyweds = {
+        "language": "kk_ru",
+        "kin_group": "couple",
+        "age_group": "18-35",
+        "household_id": "CH",
+    }
+    people = [
+        person("C1", True, family, spouse="C2", **newlyweds),
+        person("C2", False, family, spouse="C1", **newlyweds),
+    ]
+    household = 0
+    while len(people) < n_people:
+        household += 1
+        size = min(_draw(rng, HOUSEHOLD_SIZE), n_people - len(people))
+        kin = _draw(rng, KIN)
+        relative = kin in RELATIVES
+        language = _draw(rng, LANGUAGE_RELATIVES if relative else LANGUAGE_PEERS)
+        age = _draw(rng, AGE_RELATIVES if relative else AGE_PEERS)
+        surname, husband = rng.choice(SURNAMES), rng.random() < 0.5
+        first = len(people) - 1  # the number in the code of the first member
+        for member in range(size):
+            code = f"G{len(people) - 1:04}"
+            cells: dict[str, object] = {"language": language, "kin_group": kin}
+            if size > 1:
+                cells["household_id"] = f"H{household:03}"
+            if member < 2:
+                man = husband if member == 0 else not husband
+                cells["age_group"] = age
+                if size > 1:
+                    cells["spouse"] = f"G{first if member else first + 1:04}"
+                cells["honoured"] = rng.random() < HONOURED
+            else:
+                man = rng.random() < 0.5
+                child = rng.random() < CHILD_AMONG_FURTHER_MEMBERS
+                cells["age_group"] = "0-17" if child else {"56+": "36-55"}.get(age, "18-35")
+            people.append(person(code, man, surname, **cells))
+    guests = people[2:]
+    adults = [g for g in guests if g.age_group != "0-17"]
+    wishes: dict[str, tuple[str, ...]] = {}
+    for g in adults:
+        others = [
+            o.guest_id
+            for o in adults
+            if o is not g and (g.household_id is None or o.household_id != g.household_id)
+        ]
+        if others and rng.random() < WISHES_KNOWN_TO_ORGANIZER:
+            wishes[g.guest_id] = (rng.choice(others),)
+    rules = []
+    for g in rng.sample(adults, min(len(adults), round(CONFLICTS_PER_GUEST * n_people))):
+        options = [
+            o.guest_id
+            for o in adults
+            if o is not g
+            and (g.household_id is None or o.household_id != g.household_id)
+            and o.guest_id not in wishes.get(g.guest_id, ())
+            and g.guest_id not in wishes.get(o.guest_id, ())
+        ]
+        if options:
+            rules.append(RuleRow(rule="conflict", a=g.guest_id, b=rng.choice(options)))
+    people = [g.model_copy(update={"sit_with": wishes.get(g.guest_id, ())}) for g in people]
+    tables = list(make_tables(n_people, EVENT_TABLE, ranked=True))
+    children = sum(g.age_group == "0-17" for g in people)
+    last = max(t.prestige for t in tables) + 1
+    tables += [
+        TableRow(table_id=f"K{k + 1:02}", capacity=EVENT_TABLE, prestige=last, kids=True)
+        for k in range(-(-children // EVENT_TABLE))
+    ]
+    return Dataset(tuple(people), tuple(tables), tuple(rules))
+
+
 def make_conference(n_people: int, seed: int) -> Dataset:
     rng = Random(f"conference-{n_people}-{seed}")
     count = max(3, round(n_people / PEOPLE_PER_ORGANIZATION))
@@ -232,5 +337,6 @@ if __name__ == "__main__":
     MAIN = Path(__file__).parent / "main"
     for n in (60, 200):
         write_dataset(MAIN / f"event_{n}", make_event(n, seed=1))
+    write_dataset(MAIN / "toi_invited_60", make_invited(60, seed=3))
     for n in (40, 100):
         write_dataset(MAIN / f"conference_{n}", make_conference(n, seed=1))

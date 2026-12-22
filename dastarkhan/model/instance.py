@@ -25,6 +25,7 @@ class Table:
     id: str
     capacity: int
     prestige: int
+    kids: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,6 +39,7 @@ class Instance:
     units: tuple[tuple[int, ...], ...]  # partition of persons; a unit is never split
     fixed: tuple[Pair, ...]  # (person, table)
     seat_bonus: tuple[Weighted, ...]  # (person, table, value > 0)
+    banned: tuple[Pair, ...] = ()  # (person, table): this person may not sit at this table
 
 
 def build_instance(
@@ -51,6 +53,7 @@ def build_instance(
     together: Iterable[Pair] = (),
     fixed: Iterable[Pair] = (),
     seat_bonus: Iterable[Weighted] = (),
+    banned: Iterable[Pair] = (),
 ) -> Instance:
     """Normalize the input, merge must-together people into units, reject contradictions."""
     people, seats = tuple(persons), tuple(tables)
@@ -65,6 +68,7 @@ def build_instance(
         units=units,
         fixed=tuple(sorted(set(fixed))),
         seat_bonus=tuple(sorted(b for b in seat_bonus if b[2] > 0)),
+        banned=tuple(sorted(set(banned))),
     )
     problems = _contradictions(instance)
     if problems:
@@ -104,10 +108,19 @@ def _contradictions(ins: Instance) -> list[str]:
     fixed_tables: dict[int, set[int]] = {}
     for person, table in ins.fixed:
         fixed_tables.setdefault(person, set()).add(table)
+    closed: dict[int, set[int]] = {}
+    for person, table in ins.banned:
+        closed.setdefault(person, set()).add(table)
     for unit in ins.units:
         label = ", ".join(name[i] for i in unit)
         if len(unit) > largest:
             problems.append(f"group [{label}] is larger than any table")
+        shut = set().union(*(closed.get(i, set()) for i in unit))
+        open_tables = [
+            t for t, table in enumerate(ins.tables) if t not in shut and table.capacity >= len(unit)
+        ]
+        if shut and not open_tables:
+            problems.append(f"group [{label}] has no table where all of it may sit")
         for a, i in enumerate(unit):
             for j in unit[a + 1 :]:
                 if (i, j) in ins.conflicts:

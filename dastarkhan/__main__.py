@@ -8,6 +8,7 @@ from pathlib import Path
 from dastarkhan.adapters.csv_import import ImportProblems, load_instance
 from dastarkhan.config import load_config
 from dastarkhan.model.instance import Instance, InstanceError
+from dastarkhan.preferences import load_preferences
 from dastarkhan.solvers import METHODS, SolverResult, make_solver
 
 
@@ -15,8 +16,11 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     config = load_config()
     try:
-        ins, notes = load_instance(args.mode, args.people, args.tables, args.rules, config)
-    except (ImportProblems, InstanceError, OSError) as error:
+        prefs = load_preferences(args.preferences) if args.preferences else None
+        if prefs is not None and args.mode != "event":
+            raise InstanceError("--preferences is only available in event mode")
+        ins, notes = load_instance(args.mode, args.people, args.tables, args.rules, config, prefs)
+    except (ImportProblems, InstanceError, OSError, ValueError) as error:
         print(f"Input error:\n{error}", file=sys.stderr)
         return 2
     print(
@@ -47,6 +51,7 @@ def _parser() -> argparse.ArgumentParser:
         command.add_argument("--people", type=Path, required=True, help="guests or attendees")
         command.add_argument("--tables", type=Path, required=True)
         command.add_argument("--rules", type=Path)
+        command.add_argument("--preferences", type=Path, help="the organizer's rules (YAML)")
         command.add_argument("--time-limit", type=float, default=30.0, help="seconds per method")
         command.add_argument("--seed", type=int, default=1)
         if name == "solve":

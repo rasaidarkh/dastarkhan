@@ -1,0 +1,9 @@
+table_id,capacity,prestige,kids
+T001,10,1,False
+T002,10,2,False
+T003,10,3,False
+T004,10,3,False
+T005,10,3,False
+T006,10,4,False
+T007,10,4,False
+K01,10,5,True

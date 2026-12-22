@@ -8,6 +8,7 @@ from streamlit.testing.v1 import AppTest
 from api.server import REQUESTS_PER_MINUTE, create_app, database, invite, make_token
 from dastarkhan.__main__ import main
 from dastarkhan.adapters.csv_import import load_instance
+from dastarkhan.preferences import PRESETS
 from dastarkhan.solvers import make_solver
 from tests.factories import CONFIG
 
@@ -145,4 +146,23 @@ def test_streamlit_solve_compare_replan(mode):
     assert {m.label: m.value for m in app.metric}["Broken rules"] == "0"
     next(b for b in app.button if b.label == "Compare all methods").click().run()
     assert not app.exception
-    assert len(app.dataframe) == 1
+    table = next(d.value for d in app.dataframe if "Method" in d.value.columns)
+    assert len(table) == 6 and (table.Violations == 0).all()
+
+
+@pytest.mark.parametrize("rules", PRESETS)
+def test_streamlit_rule_sets(rules):
+    """The organizer chooses a set of rules for the invited list and gets a plan that keeps it."""
+    app = AppTest.from_file(str(ROOT / "app" / "streamlit_app.py"), default_timeout=120).run()
+    next(s for s in app.selectbox if s.label == "Start from").set_value(rules).run()
+    app.sidebar.button[0].click().run()
+    assert not app.exception and not app.error
+    assert {m.label: m.value for m in app.metric}["Violations"] == "0"
+    kept = next(d.value for d in app.dataframe if "Kept" in d.value.columns)
+    kept = dict(zip(kept.Rule, kept.Kept, strict=True))
+    assert kept["Husband and wife at one table"] == "18 of 18"
+    points = next(d.value for d in app.dataframe if "Points" in d.value.columns)
+    objective = float({m.label: m.value for m in app.metric}["Objective"])
+    assert points.Points.sum() == pytest.approx(objective, abs=0.06)
+    if PRESETS[rules](CONFIG.event).children == "kids_table":
+        assert kept["Children at a kids' table"] == "5 of 5"

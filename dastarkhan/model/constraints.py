@@ -40,4 +40,7 @@ def violations(ins: Instance, seat: Sequence[int]) -> tuple[str, ...]:
     for i, t in ins.fixed:
         if seat[i] != t:
             found.append(f"fixed: {person[i]} is not at table {table[t]}")
+    for i, t in ins.banned:
+        if seat[i] == t:
+            found.append(f"banned: {person[i]} may not sit at table {table[t]}")
     return tuple(found)

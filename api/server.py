@@ -35,6 +35,9 @@ VALID_AFTER_EVENT = timedelta(days=7)
 DELETE_AFTER_EVENT = timedelta(days=30)
 REQUESTS_PER_MINUTE = 30  # per address, for the guest pages
 COLUMNS = list(GuestRow.model_fields)
+# What a guest may answer. Name, gender, spouse and "honoured" belong to the organizer's list.
+ANSWERS = ("attending", "companions", "language", "kin_group", "age_group", "household_id",
+           "sit_with", "avoid")  # fmt: skip
 # What a guest may choose. "couple" is missing on purpose: only the organizer sets it.
 KIN_LABELS = {
     "ozhurty": "Relatives on the father's side (өз жұрты)",
@@ -149,7 +152,7 @@ def create_app(path: Path, secret: str, admin_token: str) -> FastAPI:
         if who is None or who[1] not in codes:
             return invalid_link(request)
         old = {k: str(v).strip() for k, v in (await request.form()).items()}
-        cells = {k: v for k, v in old.items() if k in COLUMNS and k != "guest_id" and v}
+        cells = {k: v for k, v in old.items() if k in ANSWERS and v}
         errors: dict[str, str] = {}
         row = None
         try:

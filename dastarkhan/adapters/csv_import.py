@@ -9,9 +9,10 @@ import pandas as pd
 from pydantic import BaseModel, ValidationError
 
 from dastarkhan.adapters.conference import conference_instance
-from dastarkhan.adapters.event_rsvp import event_instance
+from dastarkhan.adapters.event_rsvp import EventProblem, event_instance, event_problem
 from dastarkhan.config import Config
 from dastarkhan.model.instance import Instance, Mode
+from dastarkhan.preferences import EventPreferences, classic
 from dastarkhan.schemas import AttendeeRow, GuestRow, RuleRow, TableRow
 
 Source = Path | IO[bytes]
@@ -24,11 +25,14 @@ class ImportProblems(ValueError):
 
 
 def read_rows[Row: BaseModel](source: Source, schema: type[Row]) -> list[Row]:
-    """Row numbers in messages match the spreadsheet: row 1 is the header."""
     name = str(getattr(source, "name", source))
-    label = Path(name).name
     read = pd.read_excel if name.lower().endswith((".xlsx", ".xls")) else pd.read_csv
-    frame = read(source, dtype=str, keep_default_na=False)
+    return validate_rows(read(source, dtype=str, keep_default_na=False), schema, Path(name).name)
+
+
+def validate_rows[Row: BaseModel](frame: pd.DataFrame, schema: type[Row], label: str) -> list[Row]:
+    """A table of text cells -> rows. Row numbers in messages match the spreadsheet: row 1 is
+    the header."""
     rows, problems = [], []
     for number, record in enumerate(frame.to_dict("records"), start=2):
         cells = {str(k).strip(): v for k, v in record.items() if str(v).strip()}
@@ -62,10 +66,19 @@ class Rows:
     tables: tuple[TableRow, ...]
     rules: tuple[RuleRow, ...]
 
-    def instance(self, config: Config) -> tuple[Instance, list[str]]:
+    def instance(
+        self, config: Config, prefs: EventPreferences | None = None
+    ) -> tuple[Instance, list[str]]:
+        """prefs are the organizer's own preferences for a toi; without them the fixed weights."""
         if self.mode == "event":
-            return event_instance(self.people, self.tables, self.rules, config.event)
+            return event_instance(self.people, self.tables, self.rules, config.event, prefs)
         return conference_instance(self.people, self.tables, self.rules, config.conference), []
+
+    def problem(self, config: Config, prefs: EventPreferences | None = None) -> EventProblem:
+        """A toi with everything that explains its seating to the organizer."""
+        if self.mode != "event":
+            raise ValueError("preferences exist only for a toi")
+        return event_problem(self.people, self.tables, self.rules, prefs or classic(config.event))
 
 
 def load_rows(mode: Mode, people: Source, tables: Source, rules: Source | None) -> Rows:
@@ -79,6 +92,11 @@ def load_rows(mode: Mode, people: Source, tables: Source, rules: Source | None) 
 
 
 def load_instance(
-    mode: Mode, people: Source, tables: Source, rules: Source | None, config: Config
+    mode: Mode,
+    people: Source,
+    tables: Source,
+    rules: Source | None,
+    config: Config,
+    prefs: EventPreferences | None = None,
 ) -> tuple[Instance, list[str]]:
-    return load_rows(mode, people, tables, rules).instance(config)
+    return load_rows(mode, people, tables, rules).instance(config, prefs)
